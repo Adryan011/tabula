@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabula ABA Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, quick to use mid-session with a child.
+   IDEA: the RBT's clipboard data sheet and tally clicker, made digital.
+   PICTURE: the live session sheet itself: big tally, timer and trial buttons.
+   COLOUR and TYPE: white sheet, clinic teal field, coral tap accent; Atkinson Hyperlegible.
+   LAYOUT: top bar, tabs, one column of target cards that wraps to two or three on tablets. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#0f1516);--sheet:light-dark(#ffffff,#172022);--ink:light-dark(#16201f,#e6eeed);--mute:light-dark(#5b6a69,#93a5a3);--line:light-dark(#d9e1e0,#2b3a3c);--teal:light-dark(#0d6b73,#2aa3ac);--teal-ink:#ffffff;--coral:light-dark(#e2553a,#ff7a5c);--soft:light-dark(#e7f2f2,#1d2d2f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--teal);color:var(--teal-ink);padding:14px max(4vw,16px) 0}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.brand h1{margin:0;font-size:28px;line-height:1.05}
+.brand p{margin:0;opacity:.85;font-size:14px}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav button{flex:none;border:0;background:transparent;color:inherit;padding:10px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;opacity:.85;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+main{padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
+h2{font-size:22px;margin:0 0 12px;line-height:1.2}
+h3{font-size:17px;margin:0;line-height:1.25}
+.muted{color:var(--mute);font-size:14px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--sheet)}
+textarea{min-height:90px;width:100%}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);cursor:pointer}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:700}
+.btn.danger{color:var(--coral);border-color:var(--coral)}
+.btn.small{min-height:36px;padding:4px 10px;font-size:14px}
+.sample{display:inline-block;font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:2px 8px}
+</style>
+<header class="top">
+  <div class="brand"><h1>Tabula</h1><p>Open-source ABA session data collection, made by an RBT for RBTs</p></div>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-tab="session">Session</button>
+    <button role="tab" data-tab="learners">Learners and targets</button>
+    <button role="tab" data-tab="graphs">Graphs</button>
+    <button role="tab" data-tab="data">Data and privacy</button>
+  </nav>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.clock{font-size:clamp(32px,6vw,48px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
+.card header{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.kind{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.tally{border:0;border-radius:14px;background:var(--coral);color:#fff;min-height:110px;font-size:52px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.tally:active{transform:scale(.98)}
+.dur{background:var(--soft);color:var(--ink);font-size:36px}
+.dur.on{background:var(--teal);color:var(--teal-ink)}
+.stat{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.trialbtns{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.trialbtns button{grid-column:span 2;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:700;touch-action:manipulation}
+.trialbtns .ind,.trialbtns .inc{grid-column:span 5}
+.trialbtns .ind{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.strip{display:flex;flex-wrap:wrap;gap:4px;min-height:28px}
+.strip span{min-width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:var(--soft);font-size:13px;font-weight:700}
+.strip .p{background:var(--teal);color:var(--teal-ink)}
+.abc{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}
+.log{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.log li{border-top:1px solid var(--line);padding-top:6px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);max-width:min(520px,92vw)}
+dialog::backdrop{background:rgb(0 0 0/.4)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+<main id="app" aria-live="polite"></main>
+<dialog id="dlg"><form method="dialog"><p id="dlgText"></p><div class="row" style="justify-content:end"><button class="btn" value="no">Cancel</button><button class="btn primary" value="yes" id="dlgYes">Confirm</button></div></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='tabula.v1';
+const PROMPTS=[['+','Independent'],['G','Gestural'],['V','Verbal'],['M','Model'],['PP','Partial physical'],['FP','Full physical'],['-','Incorrect / no response']];
+const KINDS={frequency:'Frequency',duration:'Duration',trial:'Trials (DTT)'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=ms=>{const s=Math.floor(ms/1000);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
+
+function sample(){
+  const L={id:'L1',code:'A1',note:'Sample learner',targets:[
+    {id:'t1',name:'Elopement',kind:'frequency',def:'Leaving the assigned area by more than 3 feet without permission.'},
+    {id:'t2',name:'Out-of-seat',kind:'duration',def:'Any part of the buttocks off the chair during seated work.'},
+    {id:'t3',name:'Mand for break',kind:'trial',def:'Requests a break using a picture card or vocal "break" when the task is presented.'},
+    {id:'t4',name:'Receptive ID: colors',kind:'trial',def:'Touches the named color from a field of 3.'}]};
+  const S=[];const base=new Date();base.setDate(base.getDate()-14);
+  const elo=[9,8,8,6,5,4,4,3],oos=[14,12,11,10,8,7,6,5],mand=[20,30,40,40,55,60,70,80],rec=[30,40,40,50,60,60,70,80];
+  for(let i=0;i<8;i++){const d=new Date(base);d.setDate(base.getDate()+i*2);
+    const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const tr=p=>Array.from({length:10},(_,k)=>k<p/10?'+':['V','G','M','-'][k%4]);
+    S.push({id:'s'+i,learnerId:'L1',date,setting:i%2?'School':'Home',ms:2*3600e3,counts:{t1:elo[i]},durations:{t2:oos[i]*60e3},episodes:{t2:Math.ceil(oos[i]/3)},trials:{t3:tr(mand[i]),t4:tr(rec[i])},abc:[],notes:'',sample:true});}
+  return {learners:[L],sessions:S,live:null,sample:true};
+}
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
+if(!st||!Array.isArray(st.learners))st=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let tab=['session','learners','graphs','data'].includes(location.hash.slice(1))?location.hash.slice(1):'session';
+let gSel={learner:st.learners[0]?.id,target:st.learners[0]?.targets[0]?.id};
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
+function ask(text,then){$('#dlgText').textContent=text;const d=$('#dlg');d.returnValue='';d.onclose=()=>{if(d.returnValue==='yes')then()};d.showModal()}
+const learner=id=>st.learners.find(l=>l.id===id);
+const elapsed=s=>s.ms+(s.startedAt?Date.now()-s.startedAt:0);
+const durNow=(s,t)=>(s.durations[t]||0)+(s.running?.[t]?Date.now()-s.running[t]:0);
+const pctInd=arr=>arr&&arr.length?Math.round(arr.filter(x=>x==='+').length/arr.length*100):null;
+const rate=(n,ms)=>ms>0?(n/(ms/3600e3)).toFixed(1):'0.0';
+const liveRate=(n,ms)=>ms<60e3?'Rate shows after 1 minute':rate(n,ms)+' per hour';
+
+function value(s,t){
+  if(t.kind==='frequency'){const n=s.counts[t.id]||0;return {main:n,label:'count',plot:+rate(n,s.ms),unit:'per hour'}}
+  if(t.kind==='duration'){const ms=s.durations[t.id]||0;return {main:fmt(ms),label:'total',plot:+(ms/60e3).toFixed(1),unit:'minutes'}}
+  const p=pctInd(s.trials[t.id]);return {main:p==null?'—':p+'%',label:'independent',plot:p,unit:'% independent'};
+}
+
+/* ---------- Session ---------- */
+function viewSession(){
+  const s=st.live;
+  if(!s){
+    const opts=st.learners.map(l=>`<option value="${esc(l.id)}">${esc(l.code)}</option>`).join('');
+    const recent=st.sessions.slice(-6).reverse().map(x=>`<tr><td data-l="Date">${esc(x.date)}</td><td data-l="Learner">${esc(learner(x.learnerId)?.code||'?')}</td><td data-l="Setting">${esc(x.setting)}</td><td class="n" data-l="Length">${fmt(x.ms)}</td></tr>`).join('');
+    return `<h2>Start a session</h2>
+    ${st.learners.length?`<form class="sheet row" id="startForm">
+      <label>Learner<select name="learner">${opts}</select></label>
+      <label>Setting<select name="setting"><option>School</option><option>Home</option><option>Community</option><option>Clinic</option></select></label>
+      <label>Date<input type="date" name="date" value="${today()}"></label>
+      <button class="btn primary">Start session</button></form>`:`<div class="empty">Add a learner and targets first, in <b>Learners and targets</b>.</div>`}
+    <h2 style="margin-top:28px">Recent sessions ${st.sample?'<span class="sample">Sample data</span>':''}</h2>
+    ${recent?`<div class="sheet scroll"><table class="stack"><thead><tr><th>Date</th><th>Learner</th><th>Setting</th><th class="n">Length</th></tr></thead><tbody>${recent}</tbody></table></div>`:'<div class="empty">No sessions yet.</div>'}`;
+  }
+  const L=learner(s.learnerId);
+  const cards=L.targets.map(t=>{
+    let body='';
+    if(t.kind==='frequency'){const n=s.counts[t.id]||0;
+      body=`<button class="tally" data-act="tap" data-t="${t.id}" aria-label="Add one ${esc(t.name)}">${n}</button>
+      <div class="stat"><span data-rate="${t.id}">${liveRate(n,elapsed(s))}</span><button class="btn small" data-act="untap" data-t="${t.id}">Undo</button></div>`}
+    else if(t.kind==='duration'){const on=!!s.running[t.id];
+      body=`<button class="tally dur ${on?'on':''}" data-act="dur" data-t="${t.id}" data-dur="${t.id}" aria-pressed="${on}">${fmt(durNow(s,t.id))}</button>
+      <div class="stat"><span>${s.episodes[t.id]||0} episode${(s.episodes[t.id]||0)===1?'':'s'} · ${on?'timing, tap to stop':'tap to start'}</span></div>`}
+    else{const arr=s.trials[t.id]||[];const p=pctInd(arr);
+      body=`<div class="trialbtns">${[PROMPTS[0],PROMPTS[6],...PROMPTS.slice(1,6)].map(([c,n],i)=>`<button class="${i===0?'ind':i===1?'inc':''}" data-act="trial" data-t="${t.id}" data-c="${c}" title="${n}">${i===0?'+ Independent':i===1?'− No / incorrect':c}</button>`).join('')}</div>
+      <div class="strip">${arr.map(x=>`<span class="${x==='+'?'p':''}">${esc(x==='-'?'−':x)}</span>`).join('')}</div>
+      <div class="stat"><span>${arr.length} trials · ${p==null?'—':p+'% independent'}</span><button class="btn small" data-act="untrial" data-t="${t.id}">Undo</button></div>`}
+    return `<article class="card"><header><h3>${esc(t.name)}</h3><span class="kind">${KINDS[t.kind]}</span></header>${t.def?`<p class="muted" style="margin:0">${esc(t.def)}</p>`:''}${body}</article>`}).join('');
+  const abc=s.abc.map((a,i)=>`<li><b>${esc(a.time)}</b> · A: ${esc(a.a)} · B: ${esc(a.b)} · C: ${esc(a.c)} <button class="btn small" data-act="delabc" data-i="${i}">Remove</button></li>`).join('');
+  return `<div class="bar"><div><h2 style="margin:0">Learner ${esc(L.code)} · ${esc(s.setting)}</h2><span class="muted">${esc(s.date)}</span></div>
+    <div class="row" style="align-items:center"><span class="clock" id="clock">${fmt(elapsed(s))}</span>
+    <button class="btn" data-act="pause">${s.startedAt?'Pause':'Resume'}</button><button class="btn primary" data-act="end">End session</button><button class="btn danger" data-act="discard">Discard</button></div></div>
+    ${L.targets.length?`<div class="grid">${cards}</div>`:'<div class="empty">This learner has no targets yet.</div>'}
+    <h2 style="margin-top:28px">ABC data</h2>
+    <form class="sheet" id="abcForm"><div class="abc">
+      <label>Antecedent<input name="a" list="ants" required></label>
+      <label>Behavior<input name="b" list="behs" required></label>
+      <label>Consequence<input name="c" list="cons" required></label>
+      <button class="btn primary">Add ABC entry</button></div>
+      <datalist id="ants"><option>Demand placed</option><option>Transition</option><option>Preferred item removed</option><option>Denied access</option><option>Low attention</option></datalist>
+      <datalist id="behs">${L.targets.filter(t=>t.kind!=='trial').map(t=>`<option>${esc(t.name)}</option>`).join('')}</datalist>
+      <datalist id="cons"><option>Redirected to task</option><option>Planned ignoring</option><option>Break provided</option><option>Demand repeated</option><option>Attention provided</option></datalist>
+      <ul class="log">${abc}</ul></form>
+    <h2 style="margin-top:28px">Session notes</h2>
+    <textarea id="notes" placeholder="Objective notes: what was observed, interventions used, replacement behaviors prompted.">${esc(s.notes)}</textarea>`;
+}
+
+/* ---------- Learners ---------- */
+function viewLearners(){
+  const list=st.learners.map(l=>`<section class="sheet" style="margin-bottom:14px">
+    <div class="bar" style="margin-bottom:8px"><h3>Learner ${esc(l.code)} ${l.note?`<span class="muted">· ${esc(l.note)}</span>`:''}</h3><button class="btn small danger" data-act="dellearner" data-l="${l.id}">Delete learner</button></div>
+    ${l.targets.length?`<div class="scroll"><table class="stack"><thead><tr><th>Target</th><th>Measure</th><th>Operational definition</th><th></th></tr></thead><tbody>
+    ${l.targets.map(t=>`<tr><td data-l="Target"><b>${esc(t.name)}</b></td><td data-l="Measure">${KINDS[t.kind]}</td><td data-l="Definition">${esc(t.def)}</td><td><button class="btn small" data-act="deltarget" data-l="${l.id}" data-t="${t.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No targets yet.</p>'}
+    <form class="row addTarget" data-l="${l.id}" style="margin-top:10px">
+      <label style="flex:1 1 160px">Target name<input name="name" required></label>
+      <label>Measure<select name="kind"><option value="frequency">Frequency</option><option value="duration">Duration</option><option value="trial">Trials (DTT)</option></select></label>
+      <label style="flex:2 1 240px">Operational definition<input name="def"></label>
+      <button class="btn primary">Add target</button></form></section>`).join('');
+  return `<h2>Learners and targets</h2>
+  <p class="muted">Use initials or a code, never a full name. Data stays in this browser on this device.</p>
+  ${list||'<div class="empty" style="margin-bottom:14px">No learners yet.</div>'}
+  <form class="sheet row" id="addLearner"><label>Learner code<input name="code" required maxlength="12" placeholder="e.g. B2"></label><label style="flex:1 1 200px">Note (optional)<input name="note" placeholder="e.g. Morning sessions"></label><button class="btn primary">Add learner</button></form>`;
+}
+
+/* ---------- Graphs ---------- */
+function viewGraphs(){
+  const L=learner(gSel.learner)||st.learners[0];
+  if(!L)return '<div class="empty">No learners yet.</div>';
+  gSel.learner=L.id;if(!L.targets.find(t=>t.id===gSel.target))gSel.target=L.targets[0]?.id;
+  const T=L.targets.find(t=>t.id===gSel.target);
+  const ss=st.sessions.filter(s=>s.learnerId===L.id).sort((a,b)=>a.date<b.date?-1:1);
+  const rows=T?ss.map(s=>{const v=value(s,T);return `<tr><td data-l="Date">${esc(s.date)}</td><td data-l="Setting">${esc(s.setting)}</td><td class="n" data-l="Result">${esc(v.main)}</td><td class="n" data-l="Plotted">${v.plot??'—'} ${esc(v.unit)}</td></tr>`}).join(''):'';
+  return `<h2>Progress graphs ${st.sample?'<span class="sample">Sample data</span>':''}</h2>
+  <div class="row" style="margin-bottom:14px">
+    <label>Learner<select id="gL">${st.learners.map(l=>`<option value="${l.id}" ${l.id===L.id?'selected':''}>${esc(l.code)}</option>`).join('')}</select></label>
+    <label>Target<select id="gT">${L.targets.map(t=>`<option value="${t.id}" ${t.id===gSel.target?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label></div>
+  ${T&&ss.length?`<div class="sheet"><h3>${esc(T.name)} · ${esc(value(ss[0],T).unit)} by session</h3><div class="fig"><svg id="chart" role="img" aria-label="Line graph of ${esc(T.name)}"></svg></div></div>
+  <div class="sheet scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Date</th><th>Setting</th><th class="n">Result</th><th class="n">Plotted</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">No sessions recorded for this learner yet.</div>'}`;
+}
+function drawChart(){
+  const s=$('#chart');if(!s)return;
+  const L=learner(gSel.learner),T=L?.targets.find(t=>t.id===gSel.target);if(!T)return;
+  const pts=st.sessions.filter(x=>x.learnerId===L.id).sort((a,b)=>a.date<b.date?-1:1).map(x=>({d:x.date,v:value(x,T).plot})).filter(p=>p.v!=null);
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H||!pts.length)return;
+  const small=W<520,pl=small?34:46,pr=16,pt=16,pb=small?30:40;
+  const max=T.kind==='trial'?100:Math.max(1,...pts.map(p=>p.v))*1.15;
+  const x=i=>pl+(pts.length===1?(W-pl-pr)/2:i*(W-pl-pr)/(pts.length-1)),y=v=>pt+(1-v/max)*(H-pt-pb);
+  const ticks=[0,.25,.5,.75,1].map(f=>+(f*max).toFixed(max<10?1:0));
+  const cs=getComputedStyle(document.body),teal=cs.getPropertyValue('--teal'),line=cs.getPropertyValue('--line'),mute=cs.getPropertyValue('--mute');
+  const every=Math.ceil(pts.length/(small?4:8));
+  s.innerHTML=ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="${line}"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="${mute}">${t}</text>`).join('')
+   +pts.map((p,i)=>i%every?'':`<text x="${x(i)}" y="${H-pb+18}" text-anchor="middle" font-size="12" fill="${mute}">${esc(small?p.d.slice(5):p.d)}</text>`).join('')
+   +`<polyline fill="none" stroke="${teal}" stroke-width="2.5" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>`
+   +pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="${teal}"><title>${esc(p.d)}: ${p.v}</title></circle>`).join('');
+}
+const ro=new ResizeObserver(drawChart);
+
+/* ---------- Data ---------- */
+function csv(){
+  const head=['date','learner','setting','session_minutes','target','measure','count','rate_per_hour','duration_minutes','episodes','trials','percent_independent'];
+  const out=[head];
+  for(const s of st.sessions){const L=learner(s.learnerId);if(!L)continue;
+    for(const t of L.targets){const n=s.counts[t.id],d=s.durations[t.id],tr=s.trials[t.id];
+      if(n==null&&d==null&&!tr)continue;
+      out.push([s.date,L.code,s.setting,(s.ms/60e3).toFixed(1),t.name,t.kind,n??'',n!=null?rate(n,s.ms):'',d!=null?(d/60e3).toFixed(1):'',s.episodes?.[t.id]??'',tr?tr.length:'',tr?pctInd(tr):''])}}
+  return out.map(r=>r.map(c=>/[",\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n');
+}
+function viewData(){
+  return `<h2>Data and privacy</h2>
+  <div class="sheet" style="margin-bottom:14px"><h3>Where your data lives</h3>
+  <p>Tabula has no server and no account. Everything you enter is saved only in this browser on this device. Nothing is sent anywhere. Clearing your browser data erases it, so export a backup regularly.</p>
+  <p class="muted">Use learner codes or initials, not names. Follow your agency's rules for storing client data.</p></div>
+  <div class="grid">
+  <div class="sheet"><h3>Export</h3><p class="muted">CSV opens in Excel or Google Sheets. JSON is a full backup you can import later.</p>
+    <div class="row"><button class="btn primary" data-act="dl" data-f="csv">Download CSV</button><button class="btn" data-act="copy" data-f="csv">Copy CSV</button>
+    <button class="btn primary" data-act="dl" data-f="json">Download backup</button><button class="btn" data-act="copy" data-f="json">Copy backup</button></div></div>
+  <div class="sheet"><h3>Import a backup</h3><p class="muted">Replaces everything here with the backup's data.</p>
+    <div class="row"><label>Backup file<input type="file" id="importFile" accept=".json,application/json"></label></div>
+    <label style="margin-top:8px">Or paste backup text<textarea id="importText"></textarea></label>
+    <button class="btn" data-act="importtext" style="margin-top:8px">Import pasted backup</button></div>
+  <div class="sheet"><h3>Start fresh</h3><p class="muted">${st.sample?'You are looking at sample data. Clear it before recording real sessions.':'Erase all learners and sessions on this device.'}</p>
+    <button class="btn danger" data-act="reset">${st.sample?'Clear sample data':'Erase all data'}</button></div></div>`;
+}
+
+/* ---------- Render and events ---------- */
+function render(){
+  ro.disconnect();
+  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);
+  $('#app').innerHTML=({session:viewSession,learners:viewLearners,graphs:viewGraphs,data:viewData})[tab]();
+  const c=$('#chart');if(c)ro.observe(c);
+}
+function tick(){const s=st.live;if(!s||tab!=='session')return;
+  const c=$('#clock');if(c)c.textContent=fmt(elapsed(s));
+  for(const e of document.querySelectorAll('[data-dur]'))e.textContent=fmt(durNow(s,e.dataset.dur));
+  for(const e of document.querySelectorAll('[data-rate]'))e.textContent=liveRate(s.counts[e.dataset.rate]||0,elapsed(s));}
+setInterval(tick,1000);
+
+function stopAll(s){for(const t in s.running){s.durations[t]=(s.durations[t]||0)+Date.now()-s.running[t]}s.running={}}
+function dropSample(){if(st.sample){st={learners:[],sessions:[],live:null};gSel={};toast('Sample data cleared')}}
+
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;history.replaceState(null,'','#'+tab);render();return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const s=st.live,t=b.dataset.t,a=b.dataset.act;
+  if(a==='tap'){s.counts[t]=(s.counts[t]||0)+1}
+  else if(a==='untap'){s.counts[t]=Math.max(0,(s.counts[t]||0)-1)}
+  else if(a==='dur'){if(s.running[t]){s.durations[t]=(s.durations[t]||0)+Date.now()-s.running[t];delete s.running[t]}else{s.running[t]=Date.now();s.episodes[t]=(s.episodes[t]||0)+1}}
+  else if(a==='trial'){(s.trials[t]=s.trials[t]||[]).push(b.dataset.c)}
+  else if(a==='untrial'){s.trials[t]?.pop()}
+  else if(a==='delabc'){s.abc.splice(+b.dataset.i,1)}
+  else if(a==='pause'){if(s.startedAt){s.ms+=Date.now()-s.startedAt;s.startedAt=null;stopAll(s)}else s.startedAt=Date.now()}
+  else if(a==='end'){ask('End this session and save it?',()=>{if(s.startedAt){s.ms+=Date.now()-s.startedAt;s.startedAt=null}stopAll(s);const{startedAt,running,...rec}=s;st.sessions.push(rec);st.live=null;save();render();toast('Session saved')});return}
+  else if(a==='discard'){ask('Discard this session? Its data will not be saved.',()=>{st.live=null;save();render()});return}
+  else if(a==='dellearner'){ask('Delete this learner and all their sessions?',()=>{st.learners=st.learners.filter(l=>l.id!==b.dataset.l);st.sessions=st.sessions.filter(x=>x.learnerId!==b.dataset.l);save();render()});return}
+  else if(a==='deltarget'){const L=learner(b.dataset.l);L.targets=L.targets.filter(x=>x.id!==t)}
+  else if(a==='reset'){ask(st.sample?'Clear the sample data?':'Erase all learners and sessions on this device? Export a backup first if you need it.',()=>{st={learners:[],sessions:[],live:null};gSel={};save();render();toast('Cleared')});return}
+  else if(a==='copy'){const txt=b.dataset.f==='csv'?csv():JSON.stringify(st,null,1);navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>toast('Copy was blocked here'));return}
+  else if(a==='dl'){const csvF=b.dataset.f==='csv';const blob=new Blob([csvF?csv():JSON.stringify(st,null,1)],{type:csvF?'text/csv':'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='tabula-'+today()+(csvF?'.csv':'.json');document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('If nothing downloaded, use Copy');return}
+  else if(a==='importtext'){importJSON($('#importText').value);return}
+  else return;
+  save();render();
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;if(f.method==='dialog')return;e.preventDefault();const d=Object.fromEntries(new FormData(f));
+  if(f.id==='startForm'){st.live={id:uid(),learnerId:d.learner,date:d.date||today(),setting:d.setting,ms:0,startedAt:Date.now(),counts:{},durations:{},episodes:{},running:{},trials:{},abc:[],notes:''}}
+  else if(f.id==='abcForm'){const n=new Date();st.live.abc.push({time:n.toTimeString().slice(0,5),a:d.a,b:d.b,c:d.c})}
+  else if(f.id==='addLearner'){dropSample();st.learners.push({id:uid(),code:d.code.trim(),note:d.note.trim(),targets:[]})}
+  else if(f.classList.contains('addTarget')){learner(f.dataset.l).targets.push({id:uid(),name:d.name.trim(),kind:d.kind,def:d.def.trim()})}
+  save();render();
+});
+document.addEventListener('input',e=>{if(e.target.id==='notes'&&st.live){st.live.notes=e.target.value;save()}});
+document.addEventListener('change',e=>{
+  if(e.target.id==='gL'){gSel.learner=e.target.value;gSel.target=null;render()}
+  else if(e.target.id==='gT'){gSel.target=e.target.value;render()}
+  else if(e.target.id==='importFile'&&e.target.files[0]){e.target.files[0].text().then(importJSON)}
+});
+function importJSON(txt){
+  try{const d=JSON.parse(txt);if(!Array.isArray(d.learners)||!Array.isArray(d.sessions))throw 0;
+    ask('Replace all data on this device with this backup?',()=>{st={learners:d.learners,sessions:d.sessions,live:null};gSel={learner:st.learners[0]?.id};save();render();toast('Backup imported')})}
+  catch(err){toast('That is not a Tabula backup')}
+}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['session','learners','graphs','data'].includes(h)){tab=h;render()}});
+if(st.live&&st.live.startedAt==null&&!st.live.ms)st.live.startedAt=Date.now();
+render();
+}
+</script>
+</body>
+</html>
