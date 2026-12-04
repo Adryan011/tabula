@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to Tabula are listed here.
+
+## 2.0.0 (2026-12-04)
+
+### Added
+- Task analysis (chaining) targets: score each step with its prompt level, record several runs per session, and graph the % of steps independent.
+- Session history: open any past session to see a summary of every target, the ABC data and the notes.
+- Printable session summaries (print or save as PDF), and deleting a saved session.
+- Goal lines and phase-change lines on progress graphs. The data path breaks at each phase change.
+- Spanish (Castilian) interface, with a language switch in the top bar. Spanish-speaking browsers start in Spanish.
+- Filter the session history by learner.
+
+### Changed
+- Frequency and duration targets record 0 for a session when the behavior does not occur, so those sessions appear on the graph.
+- Tapping a target card updates only that card, so text typed in the ABC fields is kept.
+- Correct singular wording, such as "1 episode" and "1 trial".
+
+## 1.1.0 (2026-12-04)
+
+### Added
+- Interval recording: partial interval, whole interval and momentary time sampling, with a configurable interval length.
+
+## 1.0.0 (2026-12-04)
+
+### Added
+- First release: frequency, duration and discrete trial (DTT) recording, ABC data, session timer and notes, progress graphs, CSV and JSON export, and backup import.

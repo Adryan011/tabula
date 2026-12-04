@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabula ABA Data</title>
+<meta name="description" content="Free, open-source ABA session data collection for RBTs. Works offline, stores data only on your device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +13,7 @@
    PICTURE: the live session sheet itself: big tally, timer and trial buttons.
    COLOUR and TYPE: white sheet, clinic teal field, coral tap accent; Atkinson Hyperlegible.
    LAYOUT: top bar, tabs, one column of target cards that wraps to two or three on tablets. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#0f1516);--sheet:light-dark(#ffffff,#172022);--ink:light-dark(#16201f,#e6eeed);--mute:light-dark(#5b6a69,#93a5a3);--line:light-dark(#d9e1e0,#2b3a3c);--teal:light-dark(#0d6b73,#2aa3ac);--teal-ink:#ffffff;--coral:light-dark(#e2553a,#ff7a5c);--soft:light-dark(#e7f2f2,#1d2d2f)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#0f1516);--sheet:light-dark(#ffffff,#172022);--ink:light-dark(#16201f,#e6eeed);--mute:light-dark(#5b6a69,#93a5a3);--line:light-dark(#d9e1e0,#2b3a3c);--teal:light-dark(#0d6b73,#2aa3ac);--teal-ink:#ffffff;--coral:light-dark(#d94a2f,#ff7a5c);--soft:light-dark(#e7f2f2,#1d2d2f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -25,9 +26,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 .top{background:var(--teal);color:var(--teal-ink);padding:14px max(4vw,16px) 0}
 .top>*{max-width:calc(1240px - 2*max(4vw,16px));margin-inline:auto}
-.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .brand h1{margin:0;font-size:28px;line-height:1.05}
-.brand p{margin:0;opacity:.85;font-size:14px}
+.brand p{margin:0;opacity:.85;font-size:14px;flex:1 1 220px}
+.langbtn{border:1px solid rgb(255 255 255/.5);background:transparent;color:inherit;border-radius:10px;min-height:36px;padding:4px 12px;cursor:pointer;font-size:14px}
 nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
 nav button{flex:none;border:0;background:transparent;color:inherit;padding:10px 16px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;opacity:.85;white-space:nowrap}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
@@ -44,12 +46,13 @@ textarea{min-height:90px;width:100%}
 .btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);cursor:pointer}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:700}
 .btn.danger{color:var(--coral);border-color:var(--coral)}
-.btn.small{min-height:36px;padding:4px 10px;font-size:14px}
+.btn.small{min-height:36px;padding:4px 10px;font-size:14px;white-space:nowrap}
 .addTarget:not(:has(option[value=interval]:checked)) .ivOnly{display:none}
-.sample{display:inline-block;font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:2px 8px}
+.addTarget:not(:has(option[value=chain]:checked)) .chainOnly{display:none}
+.sample{display:inline-block;font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:2px 8px;font-weight:400}
 </style>
 <header class="top">
-  <div class="brand"><h1>Tabula</h1><p>Open-source ABA session data collection, made by an RBT for RBTs</p></div>
+  <div class="brand"><h1>Tabula</h1><p id="tagline">Open-source ABA session data collection, made by an RBT for RBTs</p><button class="langbtn" id="langBtn" data-act="lang" lang="es">Español</button></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-tab="session">Session</button>
     <button role="tab" data-tab="learners">Learners and targets</button>
@@ -63,12 +66,13 @@ textarea{min-height:90px;width:100%}
 .clock{font-size:clamp(32px,6vw,48px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
 .card{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
 .card header{display:flex;justify-content:space-between;gap:8px;align-items:start}
-.kind{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.card header h3{flex:1 1 0}
+.kind{flex:none;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
 .tally{border:0;border-radius:14px;background:var(--coral);color:#fff;min-height:110px;font-size:52px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;touch-action:manipulation}
 .tally:active{transform:scale(.98)}
 .dur{background:var(--soft);color:var(--ink);font-size:36px}
 .dur.on{background:var(--teal);color:var(--teal-ink)}
-.stat{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .trialbtns{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
 .trialbtns button{grid-column:span 2;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:700;touch-action:manipulation}
 .trialbtns .ind,.trialbtns .inc{grid-column:span 5}
@@ -76,6 +80,12 @@ textarea{min-height:90px;width:100%}
 .strip{display:flex;flex-wrap:wrap;gap:4px;min-height:28px}
 .strip span{min-width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:var(--soft);font-size:13px;font-weight:700}
 .strip .p{background:var(--teal);color:var(--teal-ink)}
+.steps{display:grid;gap:8px}
+.step{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px;font-size:15px}
+.stepbtns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.stepbtns button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:700;font-size:14px;padding:0;touch-action:manipulation}
+.stepbtns .sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stepbtns .ind.sel{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
 .abc{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}
 .log{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .log li{border-top:1px solid var(--line);padding-top:6px;font-size:14px}
@@ -83,137 +93,177 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 .fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:6px}
 .empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);max-width:min(520px,92vw)}
 dialog::backdrop{background:rgb(0 0 0/.4)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+.report h2{margin-bottom:4px}
+@media print{.top,.noprint,.toast,dialog{display:none!important}body,main{background:#fff;color:#000}main{padding:0;max-width:none}.sheet{border:0;padding:0}th,td{border-color:#999}}
 </style>
 <main id="app" aria-live="polite"></main>
-<dialog id="dlg"><form method="dialog"><p id="dlgText"></p><div class="row" style="justify-content:end"><button class="btn" value="no">Cancel</button><button class="btn primary" value="yes" id="dlgYes">Confirm</button></div></form></dialog>
+<dialog id="dlg"><form method="dialog"><p id="dlgText"></p><div class="row" style="justify-content:end"><button class="btn" value="no" id="dlgNo">Cancel</button><button class="btn primary" value="yes" id="dlgYes">Confirm</button></div></form></dialog>
 <div class="toast" id="toast"></div>
 
 <script>
 {
-const KEY='tabula.v1';
+const KEY='tabula.v1',LKEY='tabula.lang';
+let lang=null;try{lang=localStorage.getItem(LKEY)}catch(e){}
+if(lang!=='es'&&lang!=='en')lang=(navigator.language||'').toLowerCase().startsWith('es')?'es':'en';
+const ES={"% independent":"% independiente","% of intervals":"% de intervalos","% steps independent":"% de pasos independientes","1 episode":"1 episodio","A question appears at the end of each interval.":"Al final de cada intervalo aparece una pregunta.","ABC data":"Registro ABC","Add ABC entry":"Añadir registro ABC","Add a learner and targets first, in Learners and targets.":"Primero añade un alumno y sus objetivos, en Alumnos y objetivos.","Add at least one step":"Añade al menos un paso","Add learner":"Añadir alumno","Add one":"Sumar uno","Add phase change":"Añadir cambio de fase","Add target":"Añadir objetivo","All learners":"Todos los alumnos","Antecedent":"Antecedente","Attention provided":"Se presta atención","Back to sessions":"Volver a las sesiones","Backup file":"Archivo de copia","Backup imported":"Copia importada","Behavior":"Conducta","Break provided":"Se concede un descanso","CSV opens in Excel or Google Sheets. JSON is a full backup you can import later.":"El CSV se abre en Excel o Google Sheets. El JSON es una copia de seguridad completa que puedes importar más tarde.","Cancel":"Cancelar","Clear sample data":"Borrar datos de ejemplo","Clear the sample data?":"¿Borrar los datos de ejemplo?","Cleared":"Borrado","Clinic":"Clínica","Community":"Comunidad","Confirm":"Confirmar","Consequence":"Consecuencia","Copied":"Copiado","Copy CSV":"Copiar CSV","Copy backup":"Copiar copia de seguridad","Copy was blocked here":"Aquí no se permite copiar","Data":"Datos","Data and privacy":"Datos y privacidad","Date":"Fecha","Definition":"Definición","Delete learner":"Eliminar alumno","Delete session":"Eliminar sesión","Delete this learner and all their sessions?":"¿Eliminar este alumno y todas sus sesiones?","Delete this session permanently?":"¿Eliminar esta sesión definitivamente?","Demand placed":"Se presenta una demanda","Demand repeated":"Se repite la demanda","Denied access":"Se niega el acceso","Did it occur for the whole interval?":"¿Ocurrió durante todo el intervalo?","Discard":"Descartar","Discard this session? Its data will not be saved.":"¿Descartar esta sesión? Sus datos no se guardarán.","Download CSV":"Descargar CSV","Download backup":"Descargar copia de seguridad","Duration":"Duración","End session":"Terminar sesión","End this session and save it?":"¿Terminar y guardar esta sesión?","Erase all data":"Borrar todos los datos","Erase all learners and sessions on this device.":"Borra todos los alumnos y sesiones de este dispositivo.","Erase all learners and sessions on this device? Export a backup first if you need it.":"¿Borrar todos los alumnos y sesiones de este dispositivo? Si los necesitas, exporta antes una copia de seguridad.","Export":"Exportar","Frequency":"Frecuencia","Full physical":"Ayuda física total","Gestural":"Ayuda gestual","Goal":"Meta","Goal line":"Línea de meta","Goal saved":"Meta guardada","Graphs":"Gráficas","Home":"Casa","If nothing downloaded, use Copy":"Si no se ha descargado nada, usa Copiar","Import a backup":"Importar una copia de seguridad","Import pasted backup":"Importar copia pegada","In graph units: {u}. Leave empty to remove.":"En unidades de la gráfica: {u}. Déjalo vacío para quitarla.","Incorrect / no response":"Incorrecto / sin respuesta","Independent":"Independiente","Interval":"Intervalo","Interval type":"Tipo de intervalo","Interval {n} · {t} left":"Intervalo {n} · quedan {t}","Label":"Etiqueta","Learner":"Alumno","Learner code":"Código del alumno","Learners and targets":"Alumnos y objetivos","Length":"Duración","Length (seconds)":"Duración (segundos)","Look now: is the behavior happening?":"Observa ahora: ¿está ocurriendo la conducta?","Low attention":"Poca atención","MTS":"MTS","Mark when the intervention changed, for example a new prompt level or reinforcement schedule.":"Marca cuándo cambió la intervención, por ejemplo un nuevo nivel de ayuda o programa de reforzamiento.","Measure":"Medida","Model":"Modelado","Momentary time sampling":"Muestreo momentáneo de tiempo","New run":"Nuevo intento","No":"No","No / incorrect":"No / incorrecto","No ABC entries.":"Sin registros ABC.","No data was recorded for any target.":"No se registraron datos de ningún objetivo.","No learners yet.":"Aún no hay alumnos.","No notes.":"Sin notas.","No sessions recorded for this target yet.":"Aún no hay sesiones registradas para este objetivo.","No sessions yet.":"Aún no hay sesiones.","No targets yet.":"Aún no hay objetivos.","Note (optional)":"Nota (opcional)","Objective notes: what was observed, interventions used, replacement behaviors prompted.":"Notas objetivas: lo observado, las intervenciones aplicadas y las conductas de reemplazo trabajadas.","Occurred":"Ocurrió","Open":"Abrir","Open-source ABA session data collection, made by an RBT for RBTs":"Registro de datos de sesiones ABA de código abierto, hecho por un RBT para RBTs","Operational definition":"Definición operativa","Or paste backup text":"O pega el texto de la copia","Partial interval":"Intervalo parcial","Partial physical":"Ayuda física parcial","Pause":"Pausar","Phase change":"Cambio de fase","Phase changes":"Cambios de fase","Planned ignoring":"Ignorar planificado","Plotted":"En la gráfica","Preferred item removed":"Se retira un objeto preferido","Print or save as PDF":"Imprimir o guardar como PDF","Printing is blocked here":"Aquí no se permite imprimir","Progress graphs":"Gráficas de progreso","Rate shows after 1 minute":"La tasa aparece tras 1 minuto","Recorded with Tabula, open-source ABA data collection.":"Registrado con Tabula, registro de datos ABA de código abierto.","Redirected to task":"Redirigido a la tarea","Remove":"Quitar","Replace all data on this device with this backup?":"¿Sustituir todos los datos de este dispositivo por esta copia?","Replaces everything here with the backup's data.":"Sustituye todo lo que hay aquí por los datos de la copia.","Result":"Resultado","Resume":"Reanudar","Run {n}":"Intento {n}","Sample data":"Datos de ejemplo","Sample data cleared":"Datos de ejemplo borrados","Save goal":"Guardar meta","School":"Colegio","Score at least one step first":"Puntúa primero al menos un paso","Session":"Sesión","Session deleted":"Sesión eliminada","Session history":"Historial de sesiones","Session length":"Duración de la sesión","Session notes":"Notas de la sesión","Session saved":"Sesión guardada","Session summary":"Resumen de la sesión","Setting":"Entorno","Show all {n} sessions":"Mostrar las {n} sesiones","Show fewer":"Mostrar menos","Start a session":"Empezar una sesión","Start fresh":"Empezar de cero","Start session":"Empezar sesión","Start {n} s intervals":"Empezar intervalos de {n} s","Steps, one per line":"Pasos, uno por línea","Stop":"Parar","Tabula has no server and no account. Everything you enter is saved only in this browser on this device. Nothing is sent anywhere. Clearing your browser data erases it, so export a backup regularly.":"Tabula no tiene servidor ni cuentas. Todo lo que introduces se guarda solo en este navegador, en este dispositivo. No se envía nada a ningún sitio. Si borras los datos del navegador, se pierde, así que exporta una copia de seguridad con regularidad.","Tabula is free and open source (MIT license).":"Tabula es gratuito y de código abierto (licencia MIT).","Tap if it occurs":"Pulsa si ocurre","Target":"Objetivo","Target name":"Nombre del objetivo","Targets":"Objetivos","Task analysis":"Análisis de tareas","That is not a Tabula backup":"Eso no es una copia de Tabula","This learner has no targets yet.":"Este alumno aún no tiene objetivos.","Time":"Hora","Transition":"Transición","Trials (DTT)":"Ensayos (DTT)","Turn on water":"Abrir el grifo","Undo":"Deshacer","Use initials or a code, never a full name. Data stays in this browser on this device.":"Usa iniciales o un código, nunca el nombre completo. Los datos se quedan en este navegador, en este dispositivo.","Use learner codes or initials, not names. Follow your agency's rules for storing client data.":"Usa códigos o iniciales, no nombres. Sigue las normas de tu centro para guardar datos de usuarios.","Verbal":"Ayuda verbal","Wet hands":"Mojarse las manos","Where your data lives":"Dónde se guardan tus datos","Whole interval":"Intervalo completo","Yes":"Sí","You are looking at sample data. Clear it before recording real sessions.":"Estás viendo datos de ejemplo. Bórralos antes de registrar sesiones reales.","by session":"por sesión","e.g. B2":"p. ej. B2","e.g. Morning sessions":"p. ej. Sesiones de mañana","minutes":"minutos","per hour":"por hora","tap to start":"pulsa para empezar","timing, tap to stop":"cronometrando, pulsa para parar","{a} of {b} steps scored":"{a} de {b} pasos puntuados","{n} episodes":"{n} episodios","{n} intervals":"{n} intervalos","{n} steps":"{n} pasos","{n} trials":"{n} ensayos","{p} independent":"{p} independiente","{p} scored":"{p} puntuados","{r} per hour":"{r} por hora","1 occurrence":"1 vez","{n} occurrences":"{n} veces","{t} total":"{t} en total","1 trial":"1 ensayo","1 interval":"1 intervalo","{p} of intervals":"{p} de los intervalos","{p} steps independent":"{p} de pasos independientes","1 run":"1 intento","{n} runs":"{n} intentos"};
+const T=(k,v)=>{let s=(lang==='es'&&ES[k])||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+
 const PROMPTS=[['+','Independent'],['G','Gestural'],['V','Verbal'],['M','Model'],['PP','Partial physical'],['FP','Full physical'],['-','Incorrect / no response']];
-const KINDS={frequency:'Frequency',duration:'Duration',trial:'Trials (DTT)',interval:'Interval'};
+const CODES=['+','G','V','M','PP','FP','-'];
+const KINDS={frequency:'Frequency',duration:'Duration',trial:'Trials (DTT)',interval:'Interval',chain:'Task analysis'};
 const METHODS={partial:'Partial interval',whole:'Whole interval',mts:'Momentary time sampling'};
 const SHORT={partial:'Partial interval',whole:'Whole interval',mts:'MTS'};
-const kindLabel=(t,full)=>t.kind==='interval'?(full?METHODS:SHORT)[t.method]+', '+t.len+' s':KINDS[t.kind];
+const SETTINGS=['School','Home','Community','Clinic'];
+const kindLabel=(t,full)=>t.kind==='interval'?T((full?METHODS:SHORT)[t.method])+', '+t.len+' s':t.kind==='chain'?T('Task analysis')+', '+T('{n} steps',{n:t.steps.length}):T(KINDS[t.kind]);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
 const fmt=ms=>{const s=Math.floor(ms/1000);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
+const code=c=>c==='-'?'−':c;
 
 function sample(){
-  const L={id:'L1',code:'A1',note:'Sample learner',targets:[
-    {id:'t1',name:'Elopement',kind:'frequency',def:'Leaving the assigned area by more than 3 feet without permission.'},
-    {id:'t2',name:'Out-of-seat',kind:'duration',def:'Any part of the buttocks off the chair during seated work.'},
-    {id:'t3',name:'Mand for break',kind:'trial',def:'Requests a break using a picture card or vocal "break" when the task is presented.'},
-    {id:'t4',name:'Receptive ID: colors',kind:'trial',def:'Touches the named color from a field of 3.'},
-    {id:'t5',name:'On-task behavior',kind:'interval',method:'mts',len:30,def:'Eyes on materials or instructor and following the current direction.'}]};
+  const es=lang==='es';
+  const L={id:'L1',code:'A1',note:es?'Alumno de ejemplo':'Sample learner',targets:[
+    {id:'t1',name:es?'Fuga':'Elopement',kind:'frequency',goal:1,def:es?'Abandona el área asignada más de 1 metro sin permiso.':'Leaving the assigned area by more than 3 feet without permission.'},
+    {id:'t2',name:es?'Levantarse del asiento':'Out-of-seat',kind:'duration',def:es?'Cualquier parte de las nalgas fuera de la silla durante el trabajo sentado.':'Any part of the buttocks off the chair during seated work.'},
+    {id:'t3',name:es?'Pedir un descanso':'Mand for break',kind:'trial',goal:80,def:es?'Pide un descanso con una tarjeta o diciendo «descanso» cuando se presenta la tarea.':'Requests a break using a picture card or vocal "break" when the task is presented.'},
+    {id:'t4',name:es?'Identificación receptiva: colores':'Receptive ID: colors',kind:'trial',def:es?'Toca el color nombrado entre 3 opciones.':'Touches the named color from a field of 3.'},
+    {id:'t5',name:es?'Conducta en tarea':'On-task behavior',kind:'interval',method:'mts',len:30,def:es?'Mira los materiales o al instructor y sigue la instrucción actual.':'Eyes on materials or instructor and following the current direction.'},
+    {id:'t6',name:es?'Lavarse las manos':'Handwashing',kind:'chain',goal:90,def:'',steps:es?['Abrir el grifo','Mojarse las manos','Ponerse jabón','Frotar 20 segundos','Aclarar','Cerrar el grifo','Secarse las manos']:['Turn on water','Wet hands','Apply soap','Scrub for 20 seconds','Rinse','Turn off water','Dry hands']}]};
   const S=[];const base=new Date();base.setDate(base.getDate()-14);
-  const ont=[45,50,55,55,65,70,75,80],elo=[9,8,8,6,5,4,4,3],oos=[14,12,11,10,8,7,6,5],mand=[20,30,40,40,55,60,70,80],rec=[30,40,40,50,60,60,70,80];
-  for(let i=0;i<8;i++){const d=new Date(base);d.setDate(base.getDate()+i*2);
-    const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const ont=[45,50,55,55,65,70,75,80],elo=[9,8,8,6,5,4,4,3],oos=[14,12,11,10,8,7,6,5],mand=[20,30,40,40,55,60,70,80],rec=[30,40,40,50,60,60,70,80],hw=[1,2,2,3,4,4,5,6];
+  let phaseDate='';
+  for(let i=0;i<8;i++){const d=new Date(base);d.setDate(base.getDate()+i*2);const date=ymd(d);if(i===4)phaseDate=date;
     const tr=p=>Array.from({length:10},(_,k)=>k<p/10?'+':['V','G','M','-'][k%4]);
-    S.push({id:'s'+i,learnerId:'L1',date,setting:i%2?'School':'Home',ms:2*3600e3,counts:{t1:elo[i]},durations:{t2:oos[i]*60e3},episodes:{t2:Math.ceil(oos[i]/3)},trials:{t3:tr(mand[i]),t4:tr(rec[i])},iv:{t5:{res:Array.from({length:20},(_,k)=>k<ont[i]/5?'+':'-')}},abc:[],notes:'',sample:true});}
+    const run=n=>Array.from({length:7},(_,k)=>k<n?'+':['V','M','G','PP'][k%4]);
+    S.push({id:'s'+i,learnerId:'L1',date,setting:i%2?'School':'Home',ms:2*3600e3,counts:{t1:elo[i]},durations:{t2:oos[i]*60e3},episodes:{t2:Math.ceil(oos[i]/3)},trials:{t3:tr(mand[i]),t4:tr(rec[i])},iv:{t5:{res:Array.from({length:20},(_,k)=>k<ont[i]/5?'+':'-')}},chains:{t6:[run(hw[i]),run(Math.min(7,hw[i]+1))]},abc:i===7?[{time:'10:15',a:es?'Se presenta una demanda':'Demand placed',b:es?'Fuga':'Elopement',c:es?'Redirigido a la tarea':'Redirected to task'}]:[],notes:i===7?(es?'El alumno participó en trabajo de mesa durante la mayor parte de la sesión. Se bloqueó la fuga y se le redirigió a la tarea. Pidió un descanso de forma independiente en 8 de 10 oportunidades.':'Learner participated in table work for most of the session. Elopement was blocked and the learner was redirected to the task. Learner requested a break independently in 8 of 10 opportunities.'):'',sample:true});}
+  L.targets[2].phases=[{id:'p1',date:phaseDate,label:es?'Desvanecimiento de ayudas':'Prompt fading begins'}];
   return {learners:[L],sessions:S,live:null,sample:true};
 }
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){st=null}
 if(!st||!Array.isArray(st.learners))st=sample();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-let tab=['session','learners','graphs','data'].includes(location.hash.slice(1))?location.hash.slice(1):'session';
+const TABS=['session','learners','graphs','data'];
+let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'session';
 let gSel={learner:st.learners[0]?.id,target:st.learners[0]?.targets[0]?.id};
+let openId=null,showAll=false,histLearner='';
 
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
-function ask(text,then){$('#dlgText').textContent=text;const d=$('#dlg');d.returnValue='';d.onclose=()=>{if(d.returnValue==='yes')then()};d.showModal()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2000)}
+function ask(text,then){$('#dlgText').textContent=text;$('#dlgNo').textContent=T('Cancel');$('#dlgYes').textContent=T('Confirm');const d=$('#dlg');d.returnValue='';d.onclose=()=>{if(d.returnValue==='yes')then()};d.showModal()}
 const learner=id=>st.learners.find(l=>l.id===id);
 const elapsed=s=>s.ms+(s.startedAt?Date.now()-s.startedAt:0);
 const durNow=(s,t)=>(s.durations[t]||0)+(s.running?.[t]?Date.now()-s.running[t]:0);
-const pctInd=arr=>arr&&arr.length?Math.round(arr.filter(x=>x==='+').length/arr.length*100):null;
-const pctIv=r=>{const a=(r||[]).filter(x=>x!=null);return a.length?Math.round(a.filter(x=>x==='+').length/a.length*100):null};
+const pct=a=>{a=(a||[]).filter(x=>x!=null);return a.length?Math.round(a.filter(x=>x==='+').length/a.length*100):null};
 const rate=(n,ms)=>ms>0?(n/(ms/3600e3)).toFixed(1):'0.0';
-const liveRate=(n,ms)=>ms<60e3?'Rate shows after 1 minute':rate(n,ms)+' per hour';
+const liveRate=(n,ms)=>ms<60e3?T('Rate shows after 1 minute'):T('{r} per hour',{r:rate(n,ms)});
+const pctTxt=p=>p==null?'—':p+'%';
+const P=(n,one,many)=>n===1?T(one):T(many,{n});
 
 function value(s,t){
-  if(t.kind==='frequency'){const n=s.counts[t.id]||0;return {main:n,label:'count',plot:+rate(n,s.ms),unit:'per hour'}}
-  if(t.kind==='duration'){const ms=s.durations[t.id]||0;return {main:fmt(ms),label:'total',plot:+(ms/60e3).toFixed(1),unit:'minutes'}}
-  if(t.kind==='interval'){const p=pctIv(s.iv?.[t.id]?.res);return {main:p==null?'—':p+'%',label:'of intervals',plot:p,unit:'% of intervals'}}
-  const p=pctInd(s.trials[t.id]);return {main:p==null?'—':p+'%',label:'independent',plot:p,unit:'% independent'};
+  if(t.kind==='frequency'){const n=s.counts?.[t.id];return {has:n!=null,main:n??0,plot:n==null?null:+rate(n,s.ms),unit:T('per hour')}}
+  if(t.kind==='duration'){const ms=s.durations?.[t.id];return {has:ms!=null,main:fmt(ms||0),plot:ms==null?null:+(ms/60e3).toFixed(1),unit:T('minutes')}}
+  if(t.kind==='interval'){const p=pct(s.iv?.[t.id]?.res);return {has:p!=null,main:pctTxt(p),plot:p,unit:T('% of intervals')}}
+  if(t.kind==='chain'){const p=pct((s.chains?.[t.id]||[]).flat());return {has:p!=null,main:pctTxt(p),plot:p,unit:T('% steps independent')}}
+  const p=pct(s.trials?.[t.id]);return {has:p!=null,main:pctTxt(p),plot:p,unit:T('% independent')};
+}
+function detail(s,t){
+  const tally=a=>CODES.map(c=>[c,a.filter(x=>x===c).length]).filter(x=>x[1]).map(([c,n])=>code(c)+' '+n).join(', ');
+  if(t.kind==='frequency'){const n=s.counts?.[t.id];return n==null?null:P(n,'1 occurrence','{n} occurrences')+' · '+T('{r} per hour',{r:rate(n,s.ms)})}
+  if(t.kind==='duration'){const d=s.durations?.[t.id];if(d==null)return null;return T('{t} total',{t:fmt(d)})+' · '+P(s.episodes?.[t.id]||0,'1 episode','{n} episodes')}
+  if(t.kind==='trial'){const a=s.trials?.[t.id];if(!a||!a.length)return null;return T('{p} independent',{p:pctTxt(pct(a))})+' · '+P(a.length,'1 trial','{n} trials')+' ('+tally(a)+')'}
+  if(t.kind==='interval'){const r=s.iv?.[t.id]?.res;if(!r||!r.length)return null;const k=r.filter(x=>x!=null).length;return T('{p} of intervals',{p:pctTxt(pct(r))})+' · '+P(k,'1 interval','{n} intervals')}
+  const runs=s.chains?.[t.id];const f=(runs||[]).flat().filter(x=>x!=null);if(!f.length)return null;
+  return T('{p} steps independent',{p:pctTxt(pct(f))})+' · '+P(runs.length,'1 run','{n} runs')+' ('+tally(f)+')';
 }
 
 /* ---------- Session ---------- */
 function viewSession(){
   const s=st.live;
+  if(!s&&openId)return viewReport(openId);
   if(!s){
     const opts=st.learners.map(l=>`<option value="${esc(l.id)}">${esc(l.code)}</option>`).join('');
-    const recent=st.sessions.slice(-6).reverse().map(x=>`<tr><td data-l="Date">${esc(x.date)}</td><td data-l="Learner">${esc(learner(x.learnerId)?.code||'?')}</td><td data-l="Setting">${esc(x.setting)}</td><td class="n" data-l="Length">${fmt(x.ms)}</td></tr>`).join('');
-    return `<h2>Start a session</h2>
+    let list=st.sessions.map((x,i)=>({x,i})).filter(o=>!histLearner||o.x.learnerId===histLearner).sort((a,b)=>a.x.date===b.x.date?b.i-a.i:a.x.date<b.x.date?1:-1);
+    const total=list.length;if(!showAll)list=list.slice(0,10);
+    const rows=list.map(({x})=>`<tr><td data-l="${T('Date')}">${esc(x.date)}</td><td data-l="${T('Learner')}">${esc(learner(x.learnerId)?.code||'?')}</td><td data-l="${T('Setting')}">${esc(T(x.setting))}</td><td class="n" data-l="${T('Length')}">${fmt(x.ms)}</td><td><button class="btn small" data-act="open" data-s="${esc(x.id)}">${T('Open')}</button></td></tr>`).join('');
+    return `<h2>${T('Start a session')}</h2>
     ${st.learners.length?`<form class="sheet row" id="startForm">
-      <label>Learner<select name="learner">${opts}</select></label>
-      <label>Setting<select name="setting"><option>School</option><option>Home</option><option>Community</option><option>Clinic</option></select></label>
-      <label>Date<input type="date" name="date" value="${today()}"></label>
-      <button class="btn primary">Start session</button></form>`:`<div class="empty">Add a learner and targets first, in <b>Learners and targets</b>.</div>`}
-    <h2 style="margin-top:28px">Recent sessions ${st.sample?'<span class="sample">Sample data</span>':''}</h2>
-    ${recent?`<div class="sheet scroll"><table class="stack"><thead><tr><th>Date</th><th>Learner</th><th>Setting</th><th class="n">Length</th></tr></thead><tbody>${recent}</tbody></table></div>`:'<div class="empty">No sessions yet.</div>'}`;
+      <label>${T('Learner')}<select name="learner">${opts}</select></label>
+      <label>${T('Setting')}<select name="setting">${SETTINGS.map(x=>`<option value="${x}">${T(x)}</option>`).join('')}</select></label>
+      <label>${T('Date')}<input type="date" name="date" value="${today()}"></label>
+      <button class="btn primary">${T('Start session')}</button></form>`:`<div class="empty">${T('Add a learner and targets first, in Learners and targets.')}</div>`}
+    <div class="bar" style="margin-top:28px;margin-bottom:12px"><h2 style="margin:0">${T('Session history')} ${st.sample?`<span class="sample">${T('Sample data')}</span>`:''}</h2>
+    ${st.learners.length>1?`<label>${T('Learner')}<select id="histL"><option value="">${T('All learners')}</option>${st.learners.map(l=>`<option value="${esc(l.id)}" ${l.id===histLearner?'selected':''}>${esc(l.code)}</option>`).join('')}</select></label>`:''}</div>
+    ${rows?`<div class="sheet scroll"><table class="stack"><thead><tr><th>${T('Date')}</th><th>${T('Learner')}</th><th>${T('Setting')}</th><th class="n">${T('Length')}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    ${total>10?`<button class="btn small" style="margin-top:10px" data-act="showall">${showAll?T('Show fewer'):T('Show all {n} sessions',{n:total})}</button>`:''}</div>`:`<div class="empty">${T('No sessions yet.')}</div>`}`;
   }
   const L=learner(s.learnerId);
   const cards=L.targets.map(t=>card(t,s)).join('');
-  const abc=s.abc.map((a,i)=>`<li><b>${esc(a.time)}</b> · A: ${esc(a.a)} · B: ${esc(a.b)} · C: ${esc(a.c)} <button class="btn small" data-act="delabc" data-i="${i}">Remove</button></li>`).join('');
-  return `<div class="bar"><div><h2 style="margin:0">Learner ${esc(L.code)} · ${esc(s.setting)}</h2><span class="muted">${esc(s.date)}</span></div>
+  const abc=s.abc.map((a,i)=>`<li><b>${esc(a.time)}</b> · A: ${esc(a.a)} · B: ${esc(a.b)} · C: ${esc(a.c)} <button class="btn small" data-act="delabc" data-i="${i}">${T('Remove')}</button></li>`).join('');
+  return `<div class="bar"><div><h2 style="margin:0">${T('Learner')} ${esc(L.code)} · ${esc(T(s.setting))}</h2><span class="muted">${esc(s.date)}</span></div>
     <div class="row" style="align-items:center"><span class="clock" id="clock">${fmt(elapsed(s))}</span>
-    <button class="btn" data-act="pause">${s.startedAt?'Pause':'Resume'}</button><button class="btn primary" data-act="end">End session</button><button class="btn danger" data-act="discard">Discard</button></div></div>
-    ${L.targets.length?`<div class="grid">${cards}</div>`:'<div class="empty">This learner has no targets yet.</div>'}
-    <h2 style="margin-top:28px">ABC data</h2>
+    <button class="btn" data-act="pause">${s.startedAt?T('Pause'):T('Resume')}</button><button class="btn primary" data-act="end">${T('End session')}</button><button class="btn danger" data-act="discard">${T('Discard')}</button></div></div>
+    ${L.targets.length?`<div class="grid">${cards}</div>`:`<div class="empty">${T('This learner has no targets yet.')}</div>`}
+    <h2 style="margin-top:28px">${T('ABC data')}</h2>
     <form class="sheet" id="abcForm"><div class="abc">
-      <label>Antecedent<input name="a" list="ants" required></label>
-      <label>Behavior<input name="b" list="behs" required></label>
-      <label>Consequence<input name="c" list="cons" required></label>
-      <button class="btn primary">Add ABC entry</button></div>
-      <datalist id="ants"><option>Demand placed</option><option>Transition</option><option>Preferred item removed</option><option>Denied access</option><option>Low attention</option></datalist>
-      <datalist id="behs">${L.targets.filter(t=>t.kind!=='trial').map(t=>`<option>${esc(t.name)}</option>`).join('')}</datalist>
-      <datalist id="cons"><option>Redirected to task</option><option>Planned ignoring</option><option>Break provided</option><option>Demand repeated</option><option>Attention provided</option></datalist>
+      <label>${T('Antecedent')}<input name="a" list="ants" required></label>
+      <label>${T('Behavior')}<input name="b" list="behs" required></label>
+      <label>${T('Consequence')}<input name="c" list="cons" required></label>
+      <button class="btn primary">${T('Add ABC entry')}</button></div>
+      <datalist id="ants">${['Demand placed','Transition','Preferred item removed','Denied access','Low attention'].map(x=>`<option>${T(x)}</option>`).join('')}</datalist>
+      <datalist id="behs">${L.targets.filter(t=>!['trial','chain'].includes(t.kind)).map(t=>`<option>${esc(t.name)}</option>`).join('')}</datalist>
+      <datalist id="cons">${['Redirected to task','Planned ignoring','Break provided','Demand repeated','Attention provided'].map(x=>`<option>${T(x)}</option>`).join('')}</datalist>
       <ul class="log">${abc}</ul></form>
-    <h2 style="margin-top:28px">Session notes</h2>
-    <textarea id="notes" placeholder="Objective notes: what was observed, interventions used, replacement behaviors prompted.">${esc(s.notes)}</textarea>`;
+    <h2 style="margin-top:28px">${T('Session notes')}</h2>
+    <textarea id="notes" placeholder="${T('Objective notes: what was observed, interventions used, replacement behaviors prompted.')}">${esc(s.notes)}</textarea>`;
 }
 
 function card(t,s){
   let body='';
-    if(t.kind==='frequency'){const n=s.counts[t.id]||0;
-      body=`<button class="tally" data-act="tap" data-t="${t.id}" aria-label="Add one ${esc(t.name)}">${n}</button>
-      <div class="stat"><span data-rate="${t.id}">${liveRate(n,elapsed(s))}</span><button class="btn small" data-act="untap" data-t="${t.id}">Undo</button></div>`}
-    else if(t.kind==='duration'){const on=!!s.running[t.id];
-      body=`<button class="tally dur ${on?'on':''}" data-act="dur" data-t="${t.id}" data-dur="${t.id}" aria-pressed="${on}">${fmt(durNow(s,t.id))}</button>
-      <div class="stat"><span>${s.episodes[t.id]||0} episode${(s.episodes[t.id]||0)===1?'':'s'} · ${on?'timing, tap to stop':'tap to start'}</span></div>`}
-    else if(t.kind==='interval'){body=ivBody(t,s)}
-    else{const arr=s.trials[t.id]||[];const p=pctInd(arr);
-      body=`<div class="trialbtns">${[PROMPTS[0],PROMPTS[6],...PROMPTS.slice(1,6)].map(([c,n],i)=>`<button class="${i===0?'ind':i===1?'inc':''}" data-act="trial" data-t="${t.id}" data-c="${c}" title="${n}">${i===0?'+ Independent':i===1?'− No / incorrect':c}</button>`).join('')}</div>
-      <div class="strip">${arr.map(x=>`<span class="${x==='+'?'p':''}">${esc(x==='-'?'−':x)}</span>`).join('')}</div>
-      <div class="stat"><span>${arr.length} trials · ${p==null?'—':p+'% independent'}</span><button class="btn small" data-act="untrial" data-t="${t.id}">Undo</button></div>`}
-    return `<article class="card" id="card-${t.id}"><header><h3>${esc(t.name)}</h3><span class="kind">${esc(kindLabel(t))}</span></header>${t.def?`<p class="muted" style="margin:0">${esc(t.def)}</p>`:''}${body}</article>`;
+  if(t.kind==='frequency'){const n=s.counts[t.id]||0;
+    body=`<button class="tally" data-act="tap" data-t="${t.id}" aria-label="${T('Add one')}: ${esc(t.name)}">${n}</button>
+    <div class="stat"><span data-rate="${t.id}">${liveRate(n,elapsed(s))}</span><button class="btn small" data-act="untap" data-t="${t.id}">${T('Undo')}</button></div>`}
+  else if(t.kind==='duration'){const on=!!s.running[t.id],e=s.episodes[t.id]||0;
+    body=`<button class="tally dur ${on?'on':''}" data-act="dur" data-t="${t.id}" data-dur="${t.id}" aria-pressed="${on}">${fmt(durNow(s,t.id))}</button>
+    <div class="stat"><span>${P(e,'1 episode','{n} episodes')} · ${on?T('timing, tap to stop'):T('tap to start')}</span></div>`}
+  else if(t.kind==='interval')body=ivBody(t,s);
+  else if(t.kind==='chain')body=chainBody(t,s);
+  else{const arr=s.trials[t.id]||[];
+    body=`<div class="trialbtns">${[PROMPTS[0],PROMPTS[6],...PROMPTS.slice(1,6)].map(([c,n],i)=>`<button class="${i===0?'ind':i===1?'inc':''}" data-act="trial" data-t="${t.id}" data-c="${c}" title="${T(n)}">${i===0?'+ '+T('Independent'):i===1?'− '+T('No / incorrect'):c}</button>`).join('')}</div>
+    <div class="strip">${arr.map(x=>`<span class="${x==='+'?'p':''}">${esc(code(x))}</span>`).join('')}</div>
+    <div class="stat"><span>${P(arr.length,'1 trial','{n} trials')} · ${pct(arr)==null?'—':T('{p} independent',{p:pctTxt(pct(arr))})}</span><button class="btn small" data-act="untrial" data-t="${t.id}">${T('Undo')}</button></div>`}
+  return `<article class="card" id="card-${t.id}"><header><h3>${esc(t.name)}</h3><span class="kind">${esc(kindLabel(t))}</span></header>${t.def?`<p class="muted" style="margin:0">${esc(t.def)}</p>`:''}${body}</article>`;
 }
-
 function ivBody(t,s){
   const v=(s.iv||{})[t.id]||{res:[]},on=v.start!=null,len=t.len*1000;
-  const q=t.method==='mts'?'Look now: is the behavior happening?':'Did it occur for the whole interval?';
+  const q=t.method==='mts'?T('Look now: is the behavior happening?'):T('Did it occur for the whole interval?');
   let h='';
-  if(on){const el=Date.now()-v.start,left=len-el%len;
-    h+=`<div class="stat" style="font-size:16px;color:var(--ink)"><b data-iv="${t.id}">Interval ${Math.floor(el/len)+1} · ${fmt(left)} left</b><button class="btn small" data-act="ivstop" data-t="${t.id}">Stop</button></div>`;
-    if(t.method==='partial')h+=`<button class="tally dur ${v.cur?'on':''}" style="font-size:28px" data-act="ivmark" data-t="${t.id}" aria-pressed="${!!v.cur}">${v.cur?'Occurred ✓':'Tap if it occurs'}</button>`;}
-  else h+=`<button class="tally dur" style="font-size:24px" data-act="ivstart" data-t="${t.id}">Start ${t.len} s intervals</button>`;
-  if(v.pending)h+=`<div class="sheet" style="padding:10px;border-color:var(--coral)"><b>${q}</b><div class="row" style="margin-top:8px"><button class="btn primary" style="flex:1" data-act="ivans" data-t="${t.id}" data-c="+">Yes</button><button class="btn" style="flex:1" data-act="ivans" data-t="${t.id}" data-c="-">No</button></div></div>`;
-  else if(on&&t.method!=='partial')h+=`<p class="muted" style="margin:0">A question appears at the end of each interval.</p>`;
-  const p=pctIv(v.res);
+  if(on){const el=Date.now()-v.start;
+    h+=`<div class="stat" style="font-size:16px;color:var(--ink)"><b data-iv="${t.id}">${ivText(el,len)}</b><button class="btn small" data-act="ivstop" data-t="${t.id}">${T('Stop')}</button></div>`;
+    if(t.method==='partial')h+=`<button class="tally dur ${v.cur?'on':''}" style="font-size:28px" data-act="ivmark" data-t="${t.id}" aria-pressed="${!!v.cur}">${v.cur?T('Occurred')+' ✓':T('Tap if it occurs')}</button>`;}
+  else h+=`<button class="tally dur" style="font-size:24px" data-act="ivstart" data-t="${t.id}">${T('Start {n} s intervals',{n:t.len})}</button>`;
+  if(v.pending)h+=`<div class="sheet" style="padding:10px;border-color:var(--coral)"><b>${q}</b><div class="row" style="margin-top:8px"><button class="btn primary" style="flex:1" data-act="ivans" data-t="${t.id}" data-c="+">${T('Yes')}</button><button class="btn" style="flex:1" data-act="ivans" data-t="${t.id}" data-c="-">${T('No')}</button></div></div>`;
+  else if(on&&t.method!=='partial')h+=`<p class="muted" style="margin:0">${T('A question appears at the end of each interval.')}</p>`;
   h+=`<div class="strip">${v.res.slice(-40).map(x=>`<span class="${x==='+'?'p':''}">${x==='+'?'+':x==='-'?'−':'·'}</span>`).join('')}</div>
-  <div class="stat"><span>${v.res.length} intervals · ${p==null?'—':p+'% scored'}</span><button class="btn small" data-act="ivundo" data-t="${t.id}">Undo</button></div>`;
+  <div class="stat"><span>${P(v.res.length,'1 interval','{n} intervals')} · ${pct(v.res)==null?'—':T('{p} scored',{p:pctTxt(pct(v.res))})}</span><button class="btn small" data-act="ivundo" data-t="${t.id}">${T('Undo')}</button></div>`;
   return h;
+}
+const ivText=(el,len)=>T('Interval {n} · {t} left',{n:Math.floor(el/len)+1,t:fmt(len-el%len)});
+function chainBody(t,s){
+  const runs=(s.chains||{})[t.id]||[],run=runs[runs.length-1]||[];
+  const scored=run.filter(x=>x!=null).length,p=pct(runs.flat());
+  return `<div class="steps">${t.steps.map((name,i)=>`<div class="step"><span>${i+1}. ${esc(name)}</span><div class="stepbtns">${CODES.map(c=>`<button class="${run[i]===c?'sel':''} ${c==='+'?'ind':''}" data-act="step" data-t="${t.id}" data-i="${i}" data-c="${c}" title="${T(PROMPTS.find(x=>x[0]===c)[1])}" aria-pressed="${run[i]===c}">${code(c)}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="stat"><span>${T('Run {n}',{n:Math.max(1,runs.length)})} · ${T('{a} of {b} steps scored',{a:scored,b:t.steps.length})} · ${p==null?'—':T('{p} independent',{p:pctTxt(p)})}</span><button class="btn small" data-act="newrun" data-t="${t.id}">${T('New run')}</button></div>`;
 }
 function ivTick(){const s=st.live;if(!s)return;const L=learner(s.learnerId);if(!L)return;
   for(const t of L.targets){const v=s.iv?.[t.id];if(!v||v.start==null)continue;
@@ -222,93 +272,137 @@ function ivTick(){const s=st.live;if(!s)return;const L=learner(s.learnerId);if(!
       if(t.method==='partial'){v.res.push(v.cur?'+':'-');v.cur=false}
       else{if(v.pending)v.res.push(null);v.pending=true;try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}}
     if(ch){save();refreshCard(t.id)}
-    else{const e=document.querySelector(`[data-iv="${t.id}"]`);if(e){const el=Date.now()-v.start;e.textContent=`Interval ${Math.floor(el/len)+1} · ${fmt(len-el%len)} left`}}}}
+    else{const e=document.querySelector(`[data-iv="${t.id}"]`);if(e)e.textContent=ivText(Date.now()-v.start,len)}}}
 function refreshCard(id){const e=document.getElementById('card-'+id),s=st.live;if(!e||!s)return;const t=learner(s.learnerId).targets.find(x=>x.id===id);if(t)e.outerHTML=card(t,s)}
 function stopIv(s){for(const k in s.iv||{})s.iv[k].start=null}
 function closeIv(s){for(const k in s.iv||{}){const v=s.iv[k];if(v.pending)v.res.push(null);s.iv[k]={res:v.res}}}
+
+/* ---------- Session report ---------- */
+function viewReport(id){
+  const s=st.sessions.find(x=>x.id===id);if(!s){openId=null;return viewSession()}
+  const L=learner(s.learnerId);
+  const rows=(L?.targets||[]).map(t=>{const d=detail(s,t);return d?`<tr><td data-l="${T('Target')}"><b>${esc(t.name)}</b></td><td data-l="${T('Measure')}">${esc(kindLabel(t,true))}</td><td data-l="${T('Result')}">${esc(d)}</td></tr>`:''}).join('');
+  const abc=(s.abc||[]).map(a=>`<tr><td data-l="${T('Time')}">${esc(a.time)}</td><td data-l="${T('Antecedent')}">${esc(a.a)}</td><td data-l="${T('Behavior')}">${esc(a.b)}</td><td data-l="${T('Consequence')}">${esc(a.c)}</td></tr>`).join('');
+  return `<div class="bar noprint"><button class="btn" data-act="back">← ${T('Back to sessions')}</button>
+    <div class="row"><button class="btn primary" data-act="print">${T('Print or save as PDF')}</button><button class="btn danger" data-act="delsession" data-s="${esc(s.id)}">${T('Delete session')}</button></div></div>
+  <article class="sheet report"><h2>${T('Session summary')} ${s.sample?`<span class="sample noprint">${T('Sample data')}</span>`:''}</h2>
+    <p class="muted" style="margin-top:0">${T('Learner')} ${esc(L?.code||'?')} · ${esc(s.date)} · ${esc(T(s.setting))} · ${T('Session length')} ${fmt(s.ms)}</p>
+    <h3 style="margin-top:18px">${T('Targets')}</h3>
+    ${rows?`<div class="scroll"><table class="stack"><thead><tr><th>${T('Target')}</th><th>${T('Measure')}</th><th>${T('Result')}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="muted">${T('No data was recorded for any target.')}</p>`}
+    <h3 style="margin-top:18px">${T('ABC data')}</h3>
+    ${abc?`<div class="scroll"><table class="stack"><thead><tr><th>${T('Time')}</th><th>${T('Antecedent')}</th><th>${T('Behavior')}</th><th>${T('Consequence')}</th></tr></thead><tbody>${abc}</tbody></table></div>`:`<p class="muted">${T('No ABC entries.')}</p>`}
+    <h3 style="margin-top:18px">${T('Session notes')}</h3>
+    <p style="white-space:pre-wrap">${s.notes?esc(s.notes):`<span class="muted">${T('No notes.')}</span>`}</p>
+    <p class="muted" style="margin-top:24px">${T('Recorded with Tabula, open-source ABA data collection.')}</p></article>`;
+}
+
 /* ---------- Learners ---------- */
 function viewLearners(){
   const list=st.learners.map(l=>`<section class="sheet" style="margin-bottom:14px">
-    <div class="bar" style="margin-bottom:8px"><h3>Learner ${esc(l.code)} ${l.note?`<span class="muted">· ${esc(l.note)}</span>`:''}</h3><button class="btn small danger" data-act="dellearner" data-l="${l.id}">Delete learner</button></div>
-    ${l.targets.length?`<div class="scroll"><table class="stack"><thead><tr><th>Target</th><th>Measure</th><th>Operational definition</th><th></th></tr></thead><tbody>
-    ${l.targets.map(t=>`<tr><td data-l="Target"><b>${esc(t.name)}</b></td><td data-l="Measure">${esc(kindLabel(t,true))}</td><td data-l="Definition">${esc(t.def)}</td><td><button class="btn small" data-act="deltarget" data-l="${l.id}" data-t="${t.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No targets yet.</p>'}
+    <div class="bar" style="margin-bottom:8px"><h3>${T('Learner')} ${esc(l.code)} ${l.note?`<span class="muted">· ${esc(l.note)}</span>`:''}</h3><button class="btn small danger" data-act="dellearner" data-l="${l.id}">${T('Delete learner')}</button></div>
+    ${l.targets.length?`<div class="scroll"><table class="stack"><thead><tr><th>${T('Target')}</th><th>${T('Measure')}</th><th>${T('Operational definition')}</th><th></th></tr></thead><tbody>
+    ${l.targets.map(t=>`<tr><td data-l="${T('Target')}"><b>${esc(t.name)}</b></td><td data-l="${T('Measure')}">${esc(kindLabel(t,true))}</td><td data-l="${T('Definition')}">${esc(t.def)}${t.kind==='chain'?`<ol style="margin:4px 0 0;padding-inline-start:20px">${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}</td><td><button class="btn small" data-act="deltarget" data-l="${l.id}" data-t="${t.id}">${T('Remove')}</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted">${T('No targets yet.')}</p>`}
     <form class="row addTarget" data-l="${l.id}" style="margin-top:10px">
-      <label style="flex:1 1 160px">Target name<input name="name" required></label>
-      <label>Measure<select name="kind"><option value="frequency">Frequency</option><option value="duration">Duration</option><option value="trial">Trials (DTT)</option><option value="interval">Interval</option></select></label>
-      <label class="ivOnly">Interval type<select name="method"><option value="partial">Partial interval</option><option value="whole">Whole interval</option><option value="mts">Momentary time sampling</option></select></label>
-      <label class="ivOnly">Length (seconds)<input name="len" type="number" min="5" max="600" value="30" style="width:7em"></label>
-      <label style="flex:2 1 240px">Operational definition<input name="def"></label>
-      <button class="btn primary">Add target</button></form></section>`).join('');
-  return `<h2>Learners and targets</h2>
-  <p class="muted">Use initials or a code, never a full name. Data stays in this browser on this device.</p>
-  ${list||'<div class="empty" style="margin-bottom:14px">No learners yet.</div>'}
-  <form class="sheet row" id="addLearner"><label>Learner code<input name="code" required maxlength="12" placeholder="e.g. B2"></label><label style="flex:1 1 200px">Note (optional)<input name="note" placeholder="e.g. Morning sessions"></label><button class="btn primary">Add learner</button></form>`;
+      <label style="flex:1 1 160px">${T('Target name')}<input name="name" required></label>
+      <label>${T('Measure')}<select name="kind">${Object.keys(KINDS).map(k=>`<option value="${k}">${T(KINDS[k])}</option>`).join('')}</select></label>
+      <label class="ivOnly">${T('Interval type')}<select name="method">${Object.keys(METHODS).map(k=>`<option value="${k}">${T(METHODS[k])}</option>`).join('')}</select></label>
+      <label class="ivOnly">${T('Length (seconds)')}<input name="len" type="number" min="5" max="600" value="30" style="width:7em"></label>
+      <label class="chainOnly" style="flex:1 1 100%">${T('Steps, one per line')}<textarea name="steps" placeholder="${T('Turn on water')}&#10;${T('Wet hands')}&#10;…"></textarea></label>
+      <label style="flex:2 1 240px">${T('Operational definition')}<input name="def"></label>
+      <button class="btn primary">${T('Add target')}</button></form></section>`).join('');
+  return `<h2>${T('Learners and targets')}</h2>
+  <p class="muted">${T('Use initials or a code, never a full name. Data stays in this browser on this device.')}</p>
+  ${list||`<div class="empty" style="margin-bottom:14px">${T('No learners yet.')}</div>`}
+  <form class="sheet row" id="addLearner"><label>${T('Learner code')}<input name="code" required maxlength="12" placeholder="${T('e.g. B2')}"></label><label style="flex:1 1 200px">${T('Note (optional)')}<input name="note" placeholder="${T('e.g. Morning sessions')}"></label><button class="btn primary">${T('Add learner')}</button></form>`;
 }
 
 /* ---------- Graphs ---------- */
+const series=(L,T_)=>st.sessions.filter(x=>x.learnerId===L.id).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 function viewGraphs(){
   const L=learner(gSel.learner)||st.learners[0];
-  if(!L)return '<div class="empty">No learners yet.</div>';
+  if(!L)return `<div class="empty">${T('No learners yet.')}</div>`;
   gSel.learner=L.id;if(!L.targets.find(t=>t.id===gSel.target))gSel.target=L.targets[0]?.id;
-  const T=L.targets.find(t=>t.id===gSel.target);
-  const ss=st.sessions.filter(s=>s.learnerId===L.id).sort((a,b)=>a.date<b.date?-1:1);
-  const rows=T?ss.map(s=>{const v=value(s,T);return `<tr><td data-l="Date">${esc(s.date)}</td><td data-l="Setting">${esc(s.setting)}</td><td class="n" data-l="Result">${esc(v.main)}</td><td class="n" data-l="Plotted">${v.plot??'—'} ${esc(v.unit)}</td></tr>`}).join(''):'';
-  return `<h2>Progress graphs ${st.sample?'<span class="sample">Sample data</span>':''}</h2>
+  const Tg=L.targets.find(t=>t.id===gSel.target);
+  const ss=series(L).filter(s=>Tg&&value(s,Tg).has);
+  const rows=Tg?ss.map(s=>{const v=value(s,Tg);return `<tr><td data-l="${T('Date')}">${esc(s.date)}</td><td data-l="${T('Setting')}">${esc(T(s.setting))}</td><td class="n" data-l="${T('Result')}">${esc(v.main)}</td><td class="n" data-l="${T('Plotted')}">${v.plot??'—'} ${esc(v.unit)}</td></tr>`}).join(''):'';
+  const unit=Tg?value({},Tg).unit:'';
+  const phases=(Tg?.phases||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  return `<h2>${T('Progress graphs')} ${st.sample?`<span class="sample">${T('Sample data')}</span>`:''}</h2>
   <div class="row" style="margin-bottom:14px">
-    <label>Learner<select id="gL">${st.learners.map(l=>`<option value="${l.id}" ${l.id===L.id?'selected':''}>${esc(l.code)}</option>`).join('')}</select></label>
-    <label>Target<select id="gT">${L.targets.map(t=>`<option value="${t.id}" ${t.id===gSel.target?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label></div>
-  ${T&&ss.length?`<div class="sheet"><h3>${esc(T.name)} · ${esc(value(ss[0],T).unit)} by session</h3><div class="fig"><svg id="chart" role="img" aria-label="Line graph of ${esc(T.name)}"></svg></div></div>
-  <div class="sheet scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Date</th><th>Setting</th><th class="n">Result</th><th class="n">Plotted</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">No sessions recorded for this learner yet.</div>'}`;
+    <label>${T('Learner')}<select id="gL">${st.learners.map(l=>`<option value="${l.id}" ${l.id===L.id?'selected':''}>${esc(l.code)}</option>`).join('')}</select></label>
+    <label>${T('Target')}<select id="gT">${L.targets.map(t=>`<option value="${t.id}" ${t.id===gSel.target?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label></div>
+  ${!Tg?`<div class="empty">${T('This learner has no targets yet.')}</div>`:ss.length?`<div class="sheet"><h3>${esc(Tg.name)} · ${esc(unit)} ${T('by session')}</h3><div class="fig"><svg id="chart" role="img" aria-label="${esc(Tg.name)}"></svg></div>
+    <div class="legend"><span>● ${T('Data')}</span>${Tg.goal!=null?`<span style="color:var(--coral)">- - ${T('Goal')}: ${Tg.goal}</span>`:''}${phases.length?`<span>┊ ${T('Phase change')}</span>`:''}</div></div>
+  <div class="sheet scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>${T('Date')}</th><th>${T('Setting')}</th><th class="n">${T('Result')}</th><th class="n">${T('Plotted')}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">${T('No sessions recorded for this target yet.')}</div>`}
+  ${Tg?`<div class="grid" style="margin-top:14px">
+    <form class="sheet" id="goalForm"><h3>${T('Goal line')}</h3><p class="muted">${T('In graph units: {u}. Leave empty to remove.',{u:esc(unit)})}</p>
+      <div class="row"><label>${T('Goal')}<input name="goal" type="number" step="any" min="0" value="${Tg.goal??''}" style="width:8em"></label><button class="btn primary">${T('Save goal')}</button></div></form>
+    <form class="sheet" id="phaseForm"><h3>${T('Phase changes')}</h3><p class="muted">${T('Mark when the intervention changed, for example a new prompt level or reinforcement schedule.')}</p>
+      <div class="row"><label>${T('Date')}<input name="date" type="date" required value="${today()}"></label><label style="flex:1 1 160px">${T('Label')}<input name="label" required maxlength="40"></label><button class="btn primary">${T('Add phase change')}</button></div>
+      ${phases.length?`<ul class="log">${phases.map(p=>`<li>${esc(p.date)} · ${esc(p.label)} <button type="button" class="btn small" data-act="delphase" data-p="${esc(p.id)}">${T('Remove')}</button></li>`).join('')}</ul>`:''}</form></div>`:''}`;
 }
 function drawChart(){
   const s=$('#chart');if(!s)return;
-  const L=learner(gSel.learner),T=L?.targets.find(t=>t.id===gSel.target);if(!T)return;
-  const pts=st.sessions.filter(x=>x.learnerId===L.id).sort((a,b)=>a.date<b.date?-1:1).map(x=>({d:x.date,v:value(x,T).plot})).filter(p=>p.v!=null);
+  const L=learner(gSel.learner),Tg=L?.targets.find(t=>t.id===gSel.target);if(!Tg)return;
+  const pts=series(L).map(x=>({d:x.date,v:value(x,Tg).plot})).filter(p=>p.v!=null);
   const W=s.clientWidth,H=s.clientHeight;if(!W||!H||!pts.length)return;
-  const small=W<520,pl=small?34:46,pr=16,pt=16,pb=small?30:40;
-  const max=T.kind==='trial'||T.kind==='interval'?100:Math.max(1,...pts.map(p=>p.v))*1.15;
-  const x=i=>pl+(pts.length===1?(W-pl-pr)/2:i*(W-pl-pr)/(pts.length-1)),y=v=>pt+(1-v/max)*(H-pt-pb);
+  const small=W<520,pl=small?34:46,pr=16,pt=26,pb=small?30:40;
+  const isPct=['trial','interval','chain'].includes(Tg.kind);
+  const max=isPct?100:Math.max(1,Tg.goal||0,...pts.map(p=>p.v))*1.15;
+  const step=pts.length>1?(W-pl-pr)/(pts.length-1):0;
+  const x=i=>pl+(pts.length===1?(W-pl-pr)/2:i*step),y=v=>pt+(1-v/max)*(H-pt-pb);
   const ticks=[0,.25,.5,.75,1].map(f=>+(f*max).toFixed(max<10?1:0));
-  const cs=getComputedStyle(document.body),teal=cs.getPropertyValue('--teal'),line=cs.getPropertyValue('--line'),mute=cs.getPropertyValue('--mute');
+  const cs=getComputedStyle(document.body),teal=cs.getPropertyValue('--teal'),line=cs.getPropertyValue('--line'),mute=cs.getPropertyValue('--mute'),coral=cs.getPropertyValue('--coral'),ink=cs.getPropertyValue('--ink');
   const every=Math.ceil(pts.length/(small?4:8));
-  s.innerHTML=ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="${line}"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="${mute}">${t}</text>`).join('')
-   +pts.map((p,i)=>i%every?'':`<text x="${x(i)}" y="${H-pb+18}" text-anchor="${pts.length>1&&i===pts.length-1?'end':i===0&&pts.length>1?'start':'middle'}" font-size="12" fill="${mute}">${esc(small?p.d.slice(5):p.d)}</text>`).join('')
-   +`<polyline fill="none" stroke="${teal}" stroke-width="2.5" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>`
+  let g=ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="${line}"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="${mute}">${t}</text>`).join('')
+   +pts.map((p,i)=>i%every&&i!==pts.length-1?'':`<text x="${x(i)}" y="${H-pb+18}" text-anchor="${pts.length>1&&i===pts.length-1?'end':i===0&&pts.length>1?'start':'middle'}" font-size="12" fill="${mute}">${esc(small?p.d.slice(5):p.d)}</text>`).join('');
+  if(Tg.goal!=null&&Tg.goal<=max)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(Tg.goal)}" y2="${y(Tg.goal)}" stroke="${coral}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  const cuts=[];
+  for(const ph of Tg.phases||[]){const i=pts.findIndex(p=>p.d>=ph.date);if(i<=0)continue;const cx=x(i)-step/2;cuts.push(i);
+    g+=`<line x1="${cx}" x2="${cx}" y1="${pt-8}" y2="${H-pb}" stroke="${ink}" stroke-width="1.5" stroke-dasharray="3 4"/><text x="${cx+5}" y="${pt-12}" font-size="12" fill="${ink}">${esc(small?ph.label.slice(0,14):ph.label)}</text>`}
+  cuts.sort((a,b)=>a-b);const segs=[];let a=0;for(const c of [...new Set(cuts),pts.length]){if(c>a)segs.push(pts.slice(a,c).map((p,k)=>x(a+k)+','+y(p.v)).join(' '));a=c}
+  g+=segs.map(sg=>`<polyline fill="none" stroke="${teal}" stroke-width="2.5" points="${sg}"/>`).join('')
    +pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="${teal}"><title>${esc(p.d)}: ${p.v}</title></circle>`).join('');
+  s.innerHTML=g;
 }
 const ro=new ResizeObserver(drawChart);
 
 /* ---------- Data ---------- */
 function csv(){
-  const head=['date','learner','setting','session_minutes','target','measure','count','rate_per_hour','duration_minutes','episodes','trials','percent_independent','intervals','percent_intervals'];
+  const head=['date','learner','setting','session_minutes','target','measure','count','rate_per_hour','duration_minutes','episodes','trials','percent_independent','intervals','percent_intervals','chain_steps_scored','percent_steps_independent'];
   const out=[head];
   for(const s of st.sessions){const L=learner(s.learnerId);if(!L)continue;
-    for(const t of L.targets){const n=s.counts[t.id],d=s.durations[t.id],tr=s.trials[t.id],iv=s.iv?.[t.id]?.res;
-      if(n==null&&d==null&&!tr&&!iv)continue;
-      out.push([s.date,L.code,s.setting,(s.ms/60e3).toFixed(1),t.name,(t.kind==='interval'?t.method:t.kind),n??'',n!=null?rate(n,s.ms):'',d!=null?(d/60e3).toFixed(1):'',s.episodes?.[t.id]??'',tr?tr.length:'',tr?pctInd(tr):'',iv?iv.filter(x=>x!=null).length:'',iv?pctIv(iv)??'':''])}}
+    for(const t of L.targets){const n=s.counts?.[t.id],d=s.durations?.[t.id],tr=s.trials?.[t.id],iv=s.iv?.[t.id]?.res,ch=s.chains?.[t.id]?.flat().filter(x=>x!=null);
+      if(n==null&&d==null&&!tr&&!iv&&!ch?.length)continue;
+      out.push([s.date,L.code,s.setting,(s.ms/60e3).toFixed(1),t.name,t.kind==='interval'?t.method:t.kind,n??'',n!=null?rate(n,s.ms):'',d!=null?(d/60e3).toFixed(1):'',s.episodes?.[t.id]??'',tr?tr.length:'',tr?pct(tr)??'':'',iv?iv.filter(x=>x!=null).length:'',iv?pct(iv)??'':'',ch?.length?ch.length:'',ch?.length?pct(ch):''])}}
   return out.map(r=>r.map(c=>/[",\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n');
 }
 function viewData(){
-  return `<h2>Data and privacy</h2>
-  <div class="sheet" style="margin-bottom:14px"><h3>Where your data lives</h3>
-  <p>Tabula has no server and no account. Everything you enter is saved only in this browser on this device. Nothing is sent anywhere. Clearing your browser data erases it, so export a backup regularly.</p>
-  <p class="muted">Use learner codes or initials, not names. Follow your agency's rules for storing client data.</p></div>
+  return `<h2>${T('Data and privacy')}</h2>
+  <div class="sheet" style="margin-bottom:14px"><h3>${T('Where your data lives')}</h3>
+  <p>${T('Tabula has no server and no account. Everything you enter is saved only in this browser on this device. Nothing is sent anywhere. Clearing your browser data erases it, so export a backup regularly.')}</p>
+  <p class="muted">${T("Use learner codes or initials, not names. Follow your agency's rules for storing client data.")}</p></div>
   <div class="grid">
-  <div class="sheet"><h3>Export</h3><p class="muted">CSV opens in Excel or Google Sheets. JSON is a full backup you can import later.</p>
-    <div class="row"><button class="btn primary" data-act="dl" data-f="csv">Download CSV</button><button class="btn" data-act="copy" data-f="csv">Copy CSV</button>
-    <button class="btn primary" data-act="dl" data-f="json">Download backup</button><button class="btn" data-act="copy" data-f="json">Copy backup</button></div></div>
-  <div class="sheet"><h3>Import a backup</h3><p class="muted">Replaces everything here with the backup's data.</p>
-    <div class="row"><label>Backup file<input type="file" id="importFile" accept=".json,application/json"></label></div>
-    <label style="margin-top:8px">Or paste backup text<textarea id="importText"></textarea></label>
-    <button class="btn" data-act="importtext" style="margin-top:8px">Import pasted backup</button></div>
-  <div class="sheet"><h3>Start fresh</h3><p class="muted">${st.sample?'You are looking at sample data. Clear it before recording real sessions.':'Erase all learners and sessions on this device.'}</p>
-    <button class="btn danger" data-act="reset">${st.sample?'Clear sample data':'Erase all data'}</button></div></div>`;
+  <div class="sheet"><h3>${T('Export')}</h3><p class="muted">${T('CSV opens in Excel or Google Sheets. JSON is a full backup you can import later.')}</p>
+    <div class="row"><button class="btn primary" data-act="dl" data-f="csv">${T('Download CSV')}</button><button class="btn" data-act="copy" data-f="csv">${T('Copy CSV')}</button>
+    <button class="btn primary" data-act="dl" data-f="json">${T('Download backup')}</button><button class="btn" data-act="copy" data-f="json">${T('Copy backup')}</button></div></div>
+  <div class="sheet"><h3>${T('Import a backup')}</h3><p class="muted">${T("Replaces everything here with the backup's data.")}</p>
+    <div class="row"><label>${T('Backup file')}<input type="file" id="importFile" accept=".json,application/json"></label></div>
+    <label style="margin-top:8px">${T('Or paste backup text')}<textarea id="importText"></textarea></label>
+    <button class="btn" data-act="importtext" style="margin-top:8px">${T('Import pasted backup')}</button></div>
+  <div class="sheet"><h3>${T('Start fresh')}</h3><p class="muted">${st.sample?T('You are looking at sample data. Clear it before recording real sessions.'):T('Erase all learners and sessions on this device.')}</p>
+    <button class="btn danger" data-act="reset">${st.sample?T('Clear sample data'):T('Erase all data')}</button></div></div>
+  <p class="muted" style="margin-top:20px">${T('Tabula is free and open source (MIT license).')} <a href="https://github.com/Adryan011/tabula" style="color:inherit">github.com/Adryan011/tabula</a></p>`;
 }
 
 /* ---------- Render and events ---------- */
+const TABNAMES={session:'Session',learners:'Learners and targets',graphs:'Graphs',data:'Data and privacy'};
 function render(){
   ro.disconnect();
-  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);
+  document.documentElement.lang=lang;
+  $('#tagline').textContent=T('Open-source ABA session data collection, made by an RBT for RBTs');
+  const lb=$('#langBtn');lb.textContent=lang==='es'?'English':'Español';lb.lang=lang==='es'?'en':'es';
+  for(const b of document.querySelectorAll('[data-tab]')){b.setAttribute('aria-selected',b.dataset.tab===tab);b.textContent=T(TABNAMES[b.dataset.tab])}
   $('#app').innerHTML=({session:viewSession,learners:viewLearners,graphs:viewGraphs,data:viewData})[tab]();
   const c=$('#chart');if(c)ro.observe(c);
 }
@@ -319,18 +413,22 @@ function tick(){const s=st.live;if(!s||tab!=='session')return;
 setInterval(()=>{tick();ivTick()},1000);
 
 function stopAll(s){for(const t in s.running){s.durations[t]=(s.durations[t]||0)+Date.now()-s.running[t]}s.running={}}
-function dropSample(){if(st.sample){st={learners:[],sessions:[],live:null};gSel={};toast('Sample data cleared')}}
+function dropSample(){if(st.sample){st={learners:[],sessions:[],live:null};gSel={};toast(T('Sample data cleared'))}}
+const CARD_ACTS=['tap','untap','dur','trial','untrial','ivstop','ivmark','ivans','ivundo','step','newrun'];
 
 document.addEventListener('click',e=>{
-  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;history.replaceState(null,'','#'+tab);render();return}
+  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;openId=null;history.replaceState(null,'','#'+tab);render();return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const s=st.live,t=b.dataset.t,a=b.dataset.act;
   const wasRun=!!s?.startedAt;
-  if(a==='tap'){s.counts[t]=(s.counts[t]||0)+1}
+  if(a==='lang'){lang=lang==='es'?'en':'es';try{localStorage.setItem(LKEY,lang)}catch(err){}render();return}
+  else if(a==='tap'){s.counts[t]=(s.counts[t]||0)+1}
   else if(a==='untap'){s.counts[t]=Math.max(0,(s.counts[t]||0)-1)}
-  else if(a==='dur'){if(s.running[t]){s.durations[t]=(s.durations[t]||0)+Date.now()-s.running[t];delete s.running[t]}else{s.running[t]=Date.now();s.episodes[t]=(s.episodes[t]||0)+1}}
+  else if(a==='dur'){if(s.running[t]){s.durations[t]=(s.durations[t]||0)+Date.now()-s.running[t];delete s.running[t]}else{s.running[t]=Date.now();s.episodes[t]=(s.episodes[t]||0)+1;if(s.durations[t]==null)s.durations[t]=0}}
   else if(a==='trial'){(s.trials[t]=s.trials[t]||[]).push(b.dataset.c)}
   else if(a==='untrial'){s.trials[t]?.pop()}
+  else if(a==='step'){s.chains=s.chains||{};const runs=s.chains[t]=s.chains[t]||[];if(!runs.length)runs.push([]);const run=runs[runs.length-1],i=+b.dataset.i;while(run.length<=i)run.push(null);run[i]=run[i]===b.dataset.c?null:b.dataset.c}
+  else if(a==='newrun'){s.chains=s.chains||{};const runs=s.chains[t]=s.chains[t]||[];if(!runs.length||runs[runs.length-1].some(x=>x!=null))runs.push([]);else{toast(T('Score at least one step first'));return}}
   else if(a==='delabc'){s.abc.splice(+b.dataset.i,1)}
   else if(a==='ivstart'){s.iv=s.iv||{};const v=s.iv[t]=s.iv[t]||{res:[]};if(!s.startedAt)s.startedAt=Date.now();v.start=Date.now();v.done=0;v.cur=false}
   else if(a==='ivstop'){s.iv[t].start=null;s.iv[t].cur=false}
@@ -338,39 +436,52 @@ document.addEventListener('click',e=>{
   else if(a==='ivans'){s.iv[t].res.push(b.dataset.c);s.iv[t].pending=false}
   else if(a==='ivundo'){const v=s.iv?.[t];if(v){if(v.pending)v.pending=false;else v.res.pop()}}
   else if(a==='pause'){if(s.startedAt){s.ms+=Date.now()-s.startedAt;s.startedAt=null;stopAll(s);stopIv(s)}else s.startedAt=Date.now()}
-  else if(a==='end'){ask('End this session and save it?',()=>{if(s.startedAt){s.ms+=Date.now()-s.startedAt;s.startedAt=null}stopAll(s);closeIv(s);const{startedAt,running,...rec}=s;st.sessions.push(rec);st.live=null;save();render();toast('Session saved')});return}
-  else if(a==='discard'){ask('Discard this session? Its data will not be saved.',()=>{st.live=null;save();render()});return}
-  else if(a==='dellearner'){ask('Delete this learner and all their sessions?',()=>{st.learners=st.learners.filter(l=>l.id!==b.dataset.l);st.sessions=st.sessions.filter(x=>x.learnerId!==b.dataset.l);save();render()});return}
+  else if(a==='end'){ask(T('End this session and save it?'),()=>{if(s.startedAt){s.ms+=Date.now()-s.startedAt;s.startedAt=null}stopAll(s);closeIv(s);const{startedAt,running,...rec}=s;st.sessions.push(rec);st.live=null;openId=rec.id;save();render();toast(T('Session saved'))});return}
+  else if(a==='discard'){ask(T('Discard this session? Its data will not be saved.'),()=>{st.live=null;save();render()});return}
+  else if(a==='open'){openId=b.dataset.s;render();scrollTo(0,0);return}
+  else if(a==='back'){openId=null;render();return}
+  else if(a==='showall'){showAll=!showAll;render();return}
+  else if(a==='print'){try{print()}catch(err){toast(T('Printing is blocked here'))}return}
+  else if(a==='delsession'){ask(T('Delete this session permanently?'),()=>{st.sessions=st.sessions.filter(x=>x.id!==b.dataset.s);openId=null;save();render();toast(T('Session deleted'))});return}
+  else if(a==='dellearner'){ask(T('Delete this learner and all their sessions?'),()=>{st.learners=st.learners.filter(l=>l.id!==b.dataset.l);st.sessions=st.sessions.filter(x=>x.learnerId!==b.dataset.l);save();render()});return}
   else if(a==='deltarget'){const L=learner(b.dataset.l);L.targets=L.targets.filter(x=>x.id!==t)}
-  else if(a==='reset'){ask(st.sample?'Clear the sample data?':'Erase all learners and sessions on this device? Export a backup first if you need it.',()=>{st={learners:[],sessions:[],live:null};gSel={};save();render();toast('Cleared')});return}
-  else if(a==='copy'){const txt=b.dataset.f==='csv'?csv():JSON.stringify(st,null,1);navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>toast('Copy was blocked here'));return}
-  else if(a==='dl'){const csvF=b.dataset.f==='csv';const blob=new Blob([csvF?csv():JSON.stringify(st,null,1)],{type:csvF?'text/csv':'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='tabula-'+today()+(csvF?'.csv':'.json');document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('If nothing downloaded, use Copy');return}
+  else if(a==='delphase'){const Tg=learner(gSel.learner)?.targets.find(x=>x.id===gSel.target);if(Tg)Tg.phases=(Tg.phases||[]).filter(p=>p.id!==b.dataset.p)}
+  else if(a==='reset'){ask(st.sample?T('Clear the sample data?'):T('Erase all learners and sessions on this device? Export a backup first if you need it.'),()=>{st={learners:[],sessions:[],live:null};gSel={};openId=null;save();render();toast(T('Cleared'))});return}
+  else if(a==='copy'){const txt=b.dataset.f==='csv'?csv():JSON.stringify(st,null,1);navigator.clipboard.writeText(txt).then(()=>toast(T('Copied')),()=>toast(T('Copy was blocked here')));return}
+  else if(a==='dl'){const csvF=b.dataset.f==='csv';const blob=new Blob([csvF?csv():JSON.stringify(st,null,1)],{type:csvF?'text/csv':'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='tabula-'+today()+(csvF?'.csv':'.json');document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast(T('If nothing downloaded, use Copy'));return}
   else if(a==='importtext'){importJSON($('#importText').value);return}
   else return;
   save();
-  if(st.live&&(['tap','untap','dur','trial','untrial','ivstop','ivmark','ivans','ivundo'].includes(a)||(a==='ivstart'&&wasRun)))refreshCard(t);else render();
+  if(st.live&&(CARD_ACTS.includes(a)||(a==='ivstart'&&wasRun)))refreshCard(t);else render();
 });
 document.addEventListener('submit',e=>{
   const f=e.target;if(f.method==='dialog')return;e.preventDefault();const d=Object.fromEntries(new FormData(f));
-  if(f.id==='startForm'){st.live={id:uid(),learnerId:d.learner,date:d.date||today(),setting:d.setting,ms:0,startedAt:Date.now(),counts:{},durations:{},episodes:{},running:{},trials:{},iv:{},abc:[],notes:''}}
-  else if(f.id==='abcForm'){const n=new Date();st.live.abc.push({time:n.toTimeString().slice(0,5),a:d.a,b:d.b,c:d.c})}
+  if(f.id==='startForm'){openId=null;const LL=learner(d.learner),z=k=>Object.fromEntries(LL.targets.filter(x=>x.kind===k).map(x=>[x.id,0]));st.live={id:uid(),learnerId:d.learner,date:d.date||today(),setting:d.setting,ms:0,startedAt:Date.now(),counts:z('frequency'),durations:z('duration'),episodes:{},running:{},trials:{},iv:{},chains:{},abc:[],notes:''}}
+  else if(f.id==='abcForm'){const n=new Date();st.live.abc.push({time:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),a:d.a,b:d.b,c:d.c})}
   else if(f.id==='addLearner'){dropSample();st.learners.push({id:uid(),code:d.code.trim(),note:d.note.trim(),targets:[]})}
-  else if(f.classList.contains('addTarget')){learner(f.dataset.l).targets.push(Object.assign({id:uid(),name:d.name.trim(),kind:d.kind,def:d.def.trim()},d.kind==='interval'?{method:d.method,len:Math.min(600,Math.max(5,Math.round(+d.len)||30))}:{}))}
+  else if(f.id==='goalForm'){const Tg=learner(gSel.learner)?.targets.find(x=>x.id===gSel.target);if(Tg){if(d.goal===''||isNaN(+d.goal))delete Tg.goal;else Tg.goal=+d.goal}toast(T('Goal saved'))}
+  else if(f.id==='phaseForm'){const Tg=learner(gSel.learner)?.targets.find(x=>x.id===gSel.target);if(Tg)(Tg.phases=Tg.phases||[]).push({id:uid(),date:d.date,label:d.label.trim()})}
+  else if(f.classList.contains('addTarget')){
+    const base={id:uid(),name:d.name.trim(),kind:d.kind,def:d.def.trim()};
+    if(d.kind==='interval')Object.assign(base,{method:d.method,len:Math.min(600,Math.max(5,Math.round(+d.len)||30))});
+    if(d.kind==='chain'){const steps=d.steps.split('\n').map(x=>x.trim()).filter(Boolean);if(!steps.length){toast(T('Add at least one step'));return}base.steps=steps}
+    learner(f.dataset.l).targets.push(base)}
   save();render();
 });
 document.addEventListener('input',e=>{if(e.target.id==='notes'&&st.live){st.live.notes=e.target.value;save()}});
 document.addEventListener('change',e=>{
   if(e.target.id==='gL'){gSel.learner=e.target.value;gSel.target=null;render()}
   else if(e.target.id==='gT'){gSel.target=e.target.value;render()}
+  else if(e.target.id==='histL'){histLearner=e.target.value;render()}
   else if(e.target.id==='importFile'&&e.target.files[0]){e.target.files[0].text().then(importJSON)}
 });
 function importJSON(txt){
   try{const d=JSON.parse(txt);if(!Array.isArray(d.learners)||!Array.isArray(d.sessions))throw 0;
-    ask('Replace all data on this device with this backup?',()=>{st={learners:d.learners,sessions:d.sessions,live:null};gSel={learner:st.learners[0]?.id};save();render();toast('Backup imported')})}
-  catch(err){toast('That is not a Tabula backup')}
+    ask(T('Replace all data on this device with this backup?'),()=>{st={learners:d.learners,sessions:d.sessions,live:null};gSel={learner:st.learners[0]?.id};openId=null;save();render();toast(T('Backup imported'))})}
+  catch(err){toast(T('That is not a Tabula backup'))}
 }
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['session','learners','graphs','data'].includes(h)){tab=h;render()}});
-if(st.live&&st.live.startedAt==null&&!st.live.ms)st.live.startedAt=Date.now();
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)){tab=h;openId=null;render()}});
+if(st.live){st.live.iv=st.live.iv||{};st.live.chains=st.live.chains||{};st.live.running=st.live.running||{}}
 render();
 }
 </script>
