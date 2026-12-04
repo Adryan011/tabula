@@ -71,13 +71,7 @@ To run it without the internet, download `index.html` and open it in any modern 
 
 ## Roadmap
 
-Ideas for future versions, and contributions are welcome:
-
-- Mastery criteria and target status (baseline, acquisition, maintenance)
-- Editing a saved session
-- Inter-observer agreement (IOA) calculations
-- Latency recording
-- More languages
+See [ROADMAP.md](ROADMAP.md) for what's coming next, and [docs/research-log.md](docs/research-log.md) for the research behind it. Contributions are welcome.
 
 ## Contributing
 

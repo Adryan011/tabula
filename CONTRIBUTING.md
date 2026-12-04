@@ -22,3 +22,13 @@ Every interface string goes through the `T()` function in `index.html`. The Span
 ## Development
 
 Open `index.html` in a browser. There is nothing to install. Test your changes on a phone-sized window as well as a desktop one.
+
+Before opening a pull request, run the automated tests:
+
+```
+pip install playwright
+python3 -m playwright install chromium
+python3 tests/run_tests.py
+```
+
+All checks must pass. See [CLAUDE.md](CLAUDE.md) for the project's rules, which apply to human and AI contributors alike.

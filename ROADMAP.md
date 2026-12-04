@@ -1,0 +1,21 @@
+# Tabula roadmap
+
+The builder takes the top unfinished item in **Next up**, one per run. The researcher reorders and adds items based on research and GitHub issues. Each item says why it matters to people using Tabula in sessions.
+
+## Next up
+
+1. **Edit targets.** Change a target's name, operational definition, interval length or task-analysis steps without deleting it, which today loses its link to past data. Changing steps must not break the scoring of past sessions.
+2. **Works fully offline (installable app).** Add a web app manifest and a service worker that cache the page and font, so Tabula opens with no internet. This matters in schools and homes with poor signal. Keep it inside the single-file approach where possible. A small `manifest.json`, `sw.js` and icon next to `index.html` are acceptable.
+3. **Edit a saved session.** Correct mistakes after a session: counts, trials, notes, ABC entries, setting and date.
+4. **Mastery criteria and target status.** Each target has a status (baseline, acquisition, mastered, maintenance) and an optional mastery rule, for example "80% or more across 3 consecutive sessions". Show when the rule is met. Never change the status automatically: the supervising BCBA decides.
+5. **Latency recording.** A new measure: the time from an instruction (SD) to the start of the response, with a start/stop per trial, graphed as the average latency.
+6. **Progress report for a date range.** One printable page per learner covering a date range: each target's graph and summary. Useful for supervision meetings and reauthorization reports.
+7. **Blank printable data sheet.** Print a paper data sheet for a learner's targets, as a backup when a device isn't available.
+8. **Inter-observer agreement (IOA).** Enter a second observer's data for a session and calculate total count, exact count-per-interval or trial-by-trial IOA.
+9. **Reorder targets and learners.** Move the most-used targets to the top of the session screen.
+
+## Done
+
+- 2.0.0: Task analysis, session history and printable summaries, goal and phase-change lines, Spanish interface
+- 1.1.0: Interval recording (partial, whole, momentary time sampling)
+- 1.0.0: Frequency, duration, DTT, ABC data, graphs, export and backup
