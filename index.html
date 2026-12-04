@@ -44,6 +44,7 @@ textarea{min-height:90px;width:100%}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:700}
 .btn.danger{color:var(--coral);border-color:var(--coral)}
 .btn.small{min-height:36px;padding:4px 10px;font-size:14px}
+.addTarget:not(:has(option[value=interval]:checked)) .ivOnly{display:none}
 .sample{display:inline-block;font-size:13px;color:var(--mute);border:1px dashed var(--line);border-radius:8px;padding:2px 8px}
 </style>
 <header class="top">
@@ -97,7 +98,10 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 {
 const KEY='tabula.v1';
 const PROMPTS=[['+','Independent'],['G','Gestural'],['V','Verbal'],['M','Model'],['PP','Partial physical'],['FP','Full physical'],['-','Incorrect / no response']];
-const KINDS={frequency:'Frequency',duration:'Duration',trial:'Trials (DTT)'};
+const KINDS={frequency:'Frequency',duration:'Duration',trial:'Trials (DTT)',interval:'Interval'};
+const METHODS={partial:'Partial interval',whole:'Whole interval',mts:'Momentary time sampling'};
+const SHORT={partial:'Partial interval',whole:'Whole interval',mts:'MTS'};
+const kindLabel=(t,full)=>t.kind==='interval'?(full?METHODS:SHORT)[t.method]+', '+t.len+' s':KINDS[t.kind];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -109,13 +113,14 @@ function sample(){
     {id:'t1',name:'Elopement',kind:'frequency',def:'Leaving the assigned area by more than 3 feet without permission.'},
     {id:'t2',name:'Out-of-seat',kind:'duration',def:'Any part of the buttocks off the chair during seated work.'},
     {id:'t3',name:'Mand for break',kind:'trial',def:'Requests a break using a picture card or vocal "break" when the task is presented.'},
-    {id:'t4',name:'Receptive ID: colors',kind:'trial',def:'Touches the named color from a field of 3.'}]};
+    {id:'t4',name:'Receptive ID: colors',kind:'trial',def:'Touches the named color from a field of 3.'},
+    {id:'t5',name:'On-task behavior',kind:'interval',method:'mts',len:30,def:'Eyes on materials or instructor and following the current direction.'}]};
   const S=[];const base=new Date();base.setDate(base.getDate()-14);
-  const elo=[9,8,8,6,5,4,4,3],oos=[14,12,11,10,8,7,6,5],mand=[20,30,40,40,55,60,70,80],rec=[30,40,40,50,60,60,70,80];
+  const ont=[45,50,55,55,65,70,75,80],elo=[9,8,8,6,5,4,4,3],oos=[14,12,11,10,8,7,6,5],mand=[20,30,40,40,55,60,70,80],rec=[30,40,40,50,60,60,70,80];
   for(let i=0;i<8;i++){const d=new Date(base);d.setDate(base.getDate()+i*2);
     const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     const tr=p=>Array.from({length:10},(_,k)=>k<p/10?'+':['V','G','M','-'][k%4]);
-    S.push({id:'s'+i,learnerId:'L1',date,setting:i%2?'School':'Home',ms:2*3600e3,counts:{t1:elo[i]},durations:{t2:oos[i]*60e3},episodes:{t2:Math.ceil(oos[i]/3)},trials:{t3:tr(mand[i]),t4:tr(rec[i])},abc:[],notes:'',sample:true});}
+    S.push({id:'s'+i,learnerId:'L1',date,setting:i%2?'School':'Home',ms:2*3600e3,counts:{t1:elo[i]},durations:{t2:oos[i]*60e3},episodes:{t2:Math.ceil(oos[i]/3)},trials:{t3:tr(mand[i]),t4:tr(rec[i])},iv:{t5:{res:Array.from({length:20},(_,k)=>k<ont[i]/5?'+':'-')}},abc:[],notes:'',sample:true});}
   return {learners:[L],sessions:S,live:null,sample:true};
 }
 let st;
@@ -131,12 +136,14 @@ const learner=id=>st.learners.find(l=>l.id===id);
 const elapsed=s=>s.ms+(s.startedAt?Date.now()-s.startedAt:0);
 const durNow=(s,t)=>(s.durations[t]||0)+(s.running?.[t]?Date.now()-s.running[t]:0);
 const pctInd=arr=>arr&&arr.length?Math.round(arr.filter(x=>x==='+').length/arr.length*100):null;
+const pctIv=r=>{const a=(r||[]).filter(x=>x!=null);return a.length?Math.round(a.filter(x=>x==='+').length/a.length*100):null};
 const rate=(n,ms)=>ms>0?(n/(ms/3600e3)).toFixed(1):'0.0';
 const liveRate=(n,ms)=>ms<60e3?'Rate shows after 1 minute':rate(n,ms)+' per hour';
 
 function value(s,t){
   if(t.kind==='frequency'){const n=s.counts[t.id]||0;return {main:n,label:'count',plot:+rate(n,s.ms),unit:'per hour'}}
   if(t.kind==='duration'){const ms=s.durations[t.id]||0;return {main:fmt(ms),label:'total',plot:+(ms/60e3).toFixed(1),unit:'minutes'}}
+  if(t.kind==='interval'){const p=pctIv(s.iv?.[t.id]?.res);return {main:p==null?'—':p+'%',label:'of intervals',plot:p,unit:'% of intervals'}}
   const p=pctInd(s.trials[t.id]);return {main:p==null?'—':p+'%',label:'independent',plot:p,unit:'% independent'};
 }
 
@@ -156,19 +163,7 @@ function viewSession(){
     ${recent?`<div class="sheet scroll"><table class="stack"><thead><tr><th>Date</th><th>Learner</th><th>Setting</th><th class="n">Length</th></tr></thead><tbody>${recent}</tbody></table></div>`:'<div class="empty">No sessions yet.</div>'}`;
   }
   const L=learner(s.learnerId);
-  const cards=L.targets.map(t=>{
-    let body='';
-    if(t.kind==='frequency'){const n=s.counts[t.id]||0;
-      body=`<button class="tally" data-act="tap" data-t="${t.id}" aria-label="Add one ${esc(t.name)}">${n}</button>
-      <div class="stat"><span data-rate="${t.id}">${liveRate(n,elapsed(s))}</span><button class="btn small" data-act="untap" data-t="${t.id}">Undo</button></div>`}
-    else if(t.kind==='duration'){const on=!!s.running[t.id];
-      body=`<button class="tally dur ${on?'on':''}" data-act="dur" data-t="${t.id}" data-dur="${t.id}" aria-pressed="${on}">${fmt(durNow(s,t.id))}</button>
-      <div class="stat"><span>${s.episodes[t.id]||0} episode${(s.episodes[t.id]||0)===1?'':'s'} · ${on?'timing, tap to stop':'tap to start'}</span></div>`}
-    else{const arr=s.trials[t.id]||[];const p=pctInd(arr);
-      body=`<div class="trialbtns">${[PROMPTS[0],PROMPTS[6],...PROMPTS.slice(1,6)].map(([c,n],i)=>`<button class="${i===0?'ind':i===1?'inc':''}" data-act="trial" data-t="${t.id}" data-c="${c}" title="${n}">${i===0?'+ Independent':i===1?'− No / incorrect':c}</button>`).join('')}</div>
-      <div class="strip">${arr.map(x=>`<span class="${x==='+'?'p':''}">${esc(x==='-'?'−':x)}</span>`).join('')}</div>
-      <div class="stat"><span>${arr.length} trials · ${p==null?'—':p+'% independent'}</span><button class="btn small" data-act="untrial" data-t="${t.id}">Undo</button></div>`}
-    return `<article class="card"><header><h3>${esc(t.name)}</h3><span class="kind">${KINDS[t.kind]}</span></header>${t.def?`<p class="muted" style="margin:0">${esc(t.def)}</p>`:''}${body}</article>`}).join('');
+  const cards=L.targets.map(t=>card(t,s)).join('');
   const abc=s.abc.map((a,i)=>`<li><b>${esc(a.time)}</b> · A: ${esc(a.a)} · B: ${esc(a.b)} · C: ${esc(a.c)} <button class="btn small" data-act="delabc" data-i="${i}">Remove</button></li>`).join('');
   return `<div class="bar"><div><h2 style="margin:0">Learner ${esc(L.code)} · ${esc(s.setting)}</h2><span class="muted">${esc(s.date)}</span></div>
     <div class="row" style="align-items:center"><span class="clock" id="clock">${fmt(elapsed(s))}</span>
@@ -188,15 +183,59 @@ function viewSession(){
     <textarea id="notes" placeholder="Objective notes: what was observed, interventions used, replacement behaviors prompted.">${esc(s.notes)}</textarea>`;
 }
 
+function card(t,s){
+  let body='';
+    if(t.kind==='frequency'){const n=s.counts[t.id]||0;
+      body=`<button class="tally" data-act="tap" data-t="${t.id}" aria-label="Add one ${esc(t.name)}">${n}</button>
+      <div class="stat"><span data-rate="${t.id}">${liveRate(n,elapsed(s))}</span><button class="btn small" data-act="untap" data-t="${t.id}">Undo</button></div>`}
+    else if(t.kind==='duration'){const on=!!s.running[t.id];
+      body=`<button class="tally dur ${on?'on':''}" data-act="dur" data-t="${t.id}" data-dur="${t.id}" aria-pressed="${on}">${fmt(durNow(s,t.id))}</button>
+      <div class="stat"><span>${s.episodes[t.id]||0} episode${(s.episodes[t.id]||0)===1?'':'s'} · ${on?'timing, tap to stop':'tap to start'}</span></div>`}
+    else if(t.kind==='interval'){body=ivBody(t,s)}
+    else{const arr=s.trials[t.id]||[];const p=pctInd(arr);
+      body=`<div class="trialbtns">${[PROMPTS[0],PROMPTS[6],...PROMPTS.slice(1,6)].map(([c,n],i)=>`<button class="${i===0?'ind':i===1?'inc':''}" data-act="trial" data-t="${t.id}" data-c="${c}" title="${n}">${i===0?'+ Independent':i===1?'− No / incorrect':c}</button>`).join('')}</div>
+      <div class="strip">${arr.map(x=>`<span class="${x==='+'?'p':''}">${esc(x==='-'?'−':x)}</span>`).join('')}</div>
+      <div class="stat"><span>${arr.length} trials · ${p==null?'—':p+'% independent'}</span><button class="btn small" data-act="untrial" data-t="${t.id}">Undo</button></div>`}
+    return `<article class="card" id="card-${t.id}"><header><h3>${esc(t.name)}</h3><span class="kind">${esc(kindLabel(t))}</span></header>${t.def?`<p class="muted" style="margin:0">${esc(t.def)}</p>`:''}${body}</article>`;
+}
+
+function ivBody(t,s){
+  const v=(s.iv||{})[t.id]||{res:[]},on=v.start!=null,len=t.len*1000;
+  const q=t.method==='mts'?'Look now: is the behavior happening?':'Did it occur for the whole interval?';
+  let h='';
+  if(on){const el=Date.now()-v.start,left=len-el%len;
+    h+=`<div class="stat" style="font-size:16px;color:var(--ink)"><b data-iv="${t.id}">Interval ${Math.floor(el/len)+1} · ${fmt(left)} left</b><button class="btn small" data-act="ivstop" data-t="${t.id}">Stop</button></div>`;
+    if(t.method==='partial')h+=`<button class="tally dur ${v.cur?'on':''}" style="font-size:28px" data-act="ivmark" data-t="${t.id}" aria-pressed="${!!v.cur}">${v.cur?'Occurred ✓':'Tap if it occurs'}</button>`;}
+  else h+=`<button class="tally dur" style="font-size:24px" data-act="ivstart" data-t="${t.id}">Start ${t.len} s intervals</button>`;
+  if(v.pending)h+=`<div class="sheet" style="padding:10px;border-color:var(--coral)"><b>${q}</b><div class="row" style="margin-top:8px"><button class="btn primary" style="flex:1" data-act="ivans" data-t="${t.id}" data-c="+">Yes</button><button class="btn" style="flex:1" data-act="ivans" data-t="${t.id}" data-c="-">No</button></div></div>`;
+  else if(on&&t.method!=='partial')h+=`<p class="muted" style="margin:0">A question appears at the end of each interval.</p>`;
+  const p=pctIv(v.res);
+  h+=`<div class="strip">${v.res.slice(-40).map(x=>`<span class="${x==='+'?'p':''}">${x==='+'?'+':x==='-'?'−':'·'}</span>`).join('')}</div>
+  <div class="stat"><span>${v.res.length} intervals · ${p==null?'—':p+'% scored'}</span><button class="btn small" data-act="ivundo" data-t="${t.id}">Undo</button></div>`;
+  return h;
+}
+function ivTick(){const s=st.live;if(!s)return;const L=learner(s.learnerId);if(!L)return;
+  for(const t of L.targets){const v=s.iv?.[t.id];if(!v||v.start==null)continue;
+    const len=t.len*1000,n=Math.floor((Date.now()-v.start)/len);let ch=false;
+    while(v.done<n){ch=true;v.done++;
+      if(t.method==='partial'){v.res.push(v.cur?'+':'-');v.cur=false}
+      else{if(v.pending)v.res.push(null);v.pending=true;try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}}
+    if(ch){save();refreshCard(t.id)}
+    else{const e=document.querySelector(`[data-iv="${t.id}"]`);if(e){const el=Date.now()-v.start;e.textContent=`Interval ${Math.floor(el/len)+1} · ${fmt(len-el%len)} left`}}}}
+function refreshCard(id){const e=document.getElementById('card-'+id),s=st.live;if(!e||!s)return;const t=learner(s.learnerId).targets.find(x=>x.id===id);if(t)e.outerHTML=card(t,s)}
+function stopIv(s){for(const k in s.iv||{})s.iv[k].start=null}
+function closeIv(s){for(const k in s.iv||{}){const v=s.iv[k];if(v.pending)v.res.push(null);s.iv[k]={res:v.res}}}
 /* ---------- Learners ---------- */
 function viewLearners(){
   const list=st.learners.map(l=>`<section class="sheet" style="margin-bottom:14px">
     <div class="bar" style="margin-bottom:8px"><h3>Learner ${esc(l.code)} ${l.note?`<span class="muted">· ${esc(l.note)}</span>`:''}</h3><button class="btn small danger" data-act="dellearner" data-l="${l.id}">Delete learner</button></div>
     ${l.targets.length?`<div class="scroll"><table class="stack"><thead><tr><th>Target</th><th>Measure</th><th>Operational definition</th><th></th></tr></thead><tbody>
-    ${l.targets.map(t=>`<tr><td data-l="Target"><b>${esc(t.name)}</b></td><td data-l="Measure">${KINDS[t.kind]}</td><td data-l="Definition">${esc(t.def)}</td><td><button class="btn small" data-act="deltarget" data-l="${l.id}" data-t="${t.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No targets yet.</p>'}
+    ${l.targets.map(t=>`<tr><td data-l="Target"><b>${esc(t.name)}</b></td><td data-l="Measure">${esc(kindLabel(t,true))}</td><td data-l="Definition">${esc(t.def)}</td><td><button class="btn small" data-act="deltarget" data-l="${l.id}" data-t="${t.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No targets yet.</p>'}
     <form class="row addTarget" data-l="${l.id}" style="margin-top:10px">
       <label style="flex:1 1 160px">Target name<input name="name" required></label>
-      <label>Measure<select name="kind"><option value="frequency">Frequency</option><option value="duration">Duration</option><option value="trial">Trials (DTT)</option></select></label>
+      <label>Measure<select name="kind"><option value="frequency">Frequency</option><option value="duration">Duration</option><option value="trial">Trials (DTT)</option><option value="interval">Interval</option></select></label>
+      <label class="ivOnly">Interval type<select name="method"><option value="partial">Partial interval</option><option value="whole">Whole interval</option><option value="mts">Momentary time sampling</option></select></label>
+      <label class="ivOnly">Length (seconds)<input name="len" type="number" min="5" max="600" value="30" style="width:7em"></label>
       <label style="flex:2 1 240px">Operational definition<input name="def"></label>
       <button class="btn primary">Add target</button></form></section>`).join('');
   return `<h2>Learners and targets</h2>
@@ -226,13 +265,13 @@ function drawChart(){
   const pts=st.sessions.filter(x=>x.learnerId===L.id).sort((a,b)=>a.date<b.date?-1:1).map(x=>({d:x.date,v:value(x,T).plot})).filter(p=>p.v!=null);
   const W=s.clientWidth,H=s.clientHeight;if(!W||!H||!pts.length)return;
   const small=W<520,pl=small?34:46,pr=16,pt=16,pb=small?30:40;
-  const max=T.kind==='trial'?100:Math.max(1,...pts.map(p=>p.v))*1.15;
+  const max=T.kind==='trial'||T.kind==='interval'?100:Math.max(1,...pts.map(p=>p.v))*1.15;
   const x=i=>pl+(pts.length===1?(W-pl-pr)/2:i*(W-pl-pr)/(pts.length-1)),y=v=>pt+(1-v/max)*(H-pt-pb);
   const ticks=[0,.25,.5,.75,1].map(f=>+(f*max).toFixed(max<10?1:0));
   const cs=getComputedStyle(document.body),teal=cs.getPropertyValue('--teal'),line=cs.getPropertyValue('--line'),mute=cs.getPropertyValue('--mute');
   const every=Math.ceil(pts.length/(small?4:8));
   s.innerHTML=ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="${line}"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="${mute}">${t}</text>`).join('')
-   +pts.map((p,i)=>i%every?'':`<text x="${x(i)}" y="${H-pb+18}" text-anchor="middle" font-size="12" fill="${mute}">${esc(small?p.d.slice(5):p.d)}</text>`).join('')
+   +pts.map((p,i)=>i%every?'':`<text x="${x(i)}" y="${H-pb+18}" text-anchor="${pts.length>1&&i===pts.length-1?'end':i===0&&pts.length>1?'start':'middle'}" font-size="12" fill="${mute}">${esc(small?p.d.slice(5):p.d)}</text>`).join('')
    +`<polyline fill="none" stroke="${teal}" stroke-width="2.5" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>`
    +pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="${teal}"><title>${esc(p.d)}: ${p.v}</title></circle>`).join('');
 }
@@ -240,12 +279,12 @@ const ro=new ResizeObserver(drawChart);
 
 /* ---------- Data ---------- */
 function csv(){
-  const head=['date','learner','setting','session_minutes','target','measure','count','rate_per_hour','duration_minutes','episodes','trials','percent_independent'];
+  const head=['date','learner','setting','session_minutes','target','measure','count','rate_per_hour','duration_minutes','episodes','trials','percent_independent','intervals','percent_intervals'];
   const out=[head];
   for(const s of st.sessions){const L=learner(s.learnerId);if(!L)continue;
-    for(const t of L.targets){const n=s.counts[t.id],d=s.durations[t.id],tr=s.trials[t.id];
-      if(n==null&&d==null&&!tr)continue;
-      out.push([s.date,L.code,s.setting,(s.ms/60e3).toFixed(1),t.name,t.kind,n??'',n!=null?rate(n,s.ms):'',d!=null?(d/60e3).toFixed(1):'',s.episodes?.[t.id]??'',tr?tr.length:'',tr?pctInd(tr):''])}}
+    for(const t of L.targets){const n=s.counts[t.id],d=s.durations[t.id],tr=s.trials[t.id],iv=s.iv?.[t.id]?.res;
+      if(n==null&&d==null&&!tr&&!iv)continue;
+      out.push([s.date,L.code,s.setting,(s.ms/60e3).toFixed(1),t.name,(t.kind==='interval'?t.method:t.kind),n??'',n!=null?rate(n,s.ms):'',d!=null?(d/60e3).toFixed(1):'',s.episodes?.[t.id]??'',tr?tr.length:'',tr?pctInd(tr):'',iv?iv.filter(x=>x!=null).length:'',iv?pctIv(iv)??'':''])}}
   return out.map(r=>r.map(c=>/[",\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n');
 }
 function viewData(){
@@ -276,7 +315,7 @@ function tick(){const s=st.live;if(!s||tab!=='session')return;
   const c=$('#clock');if(c)c.textContent=fmt(elapsed(s));
   for(const e of document.querySelectorAll('[data-dur]'))e.textContent=fmt(durNow(s,e.dataset.dur));
   for(const e of document.querySelectorAll('[data-rate]'))e.textContent=liveRate(s.counts[e.dataset.rate]||0,elapsed(s));}
-setInterval(tick,1000);
+setInterval(()=>{tick();ivTick()},1000);
 
 function stopAll(s){for(const t in s.running){s.durations[t]=(s.durations[t]||0)+Date.now()-s.running[t]}s.running={}}
 function dropSample(){if(st.sample){st={learners:[],sessions:[],live:null};gSel={};toast('Sample data cleared')}}
@@ -285,14 +324,20 @@ document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;history.replaceState(null,'','#'+tab);render();return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const s=st.live,t=b.dataset.t,a=b.dataset.act;
+  const wasRun=!!s?.startedAt;
   if(a==='tap'){s.counts[t]=(s.counts[t]||0)+1}
   else if(a==='untap'){s.counts[t]=Math.max(0,(s.counts[t]||0)-1)}
   else if(a==='dur'){if(s.running[t]){s.durations[t]=(s.durations[t]||0)+Date.now()-s.running[t];delete s.running[t]}else{s.running[t]=Date.now();s.episodes[t]=(s.episodes[t]||0)+1}}
   else if(a==='trial'){(s.trials[t]=s.trials[t]||[]).push(b.dataset.c)}
   else if(a==='untrial'){s.trials[t]?.pop()}
   else if(a==='delabc'){s.abc.splice(+b.dataset.i,1)}
-  else if(a==='pause'){if(s.startedAt){s.ms+=Date.now()-s.startedAt;s.startedAt=null;stopAll(s)}else s.startedAt=Date.now()}
-  else if(a==='end'){ask('End this session and save it?',()=>{if(s.startedAt){s.ms+=Date.now()-s.startedAt;s.startedAt=null}stopAll(s);const{startedAt,running,...rec}=s;st.sessions.push(rec);st.live=null;save();render();toast('Session saved')});return}
+  else if(a==='ivstart'){s.iv=s.iv||{};const v=s.iv[t]=s.iv[t]||{res:[]};if(!s.startedAt)s.startedAt=Date.now();v.start=Date.now();v.done=0;v.cur=false}
+  else if(a==='ivstop'){s.iv[t].start=null;s.iv[t].cur=false}
+  else if(a==='ivmark'){s.iv[t].cur=!s.iv[t].cur}
+  else if(a==='ivans'){s.iv[t].res.push(b.dataset.c);s.iv[t].pending=false}
+  else if(a==='ivundo'){const v=s.iv?.[t];if(v){if(v.pending)v.pending=false;else v.res.pop()}}
+  else if(a==='pause'){if(s.startedAt){s.ms+=Date.now()-s.startedAt;s.startedAt=null;stopAll(s);stopIv(s)}else s.startedAt=Date.now()}
+  else if(a==='end'){ask('End this session and save it?',()=>{if(s.startedAt){s.ms+=Date.now()-s.startedAt;s.startedAt=null}stopAll(s);closeIv(s);const{startedAt,running,...rec}=s;st.sessions.push(rec);st.live=null;save();render();toast('Session saved')});return}
   else if(a==='discard'){ask('Discard this session? Its data will not be saved.',()=>{st.live=null;save();render()});return}
   else if(a==='dellearner'){ask('Delete this learner and all their sessions?',()=>{st.learners=st.learners.filter(l=>l.id!==b.dataset.l);st.sessions=st.sessions.filter(x=>x.learnerId!==b.dataset.l);save();render()});return}
   else if(a==='deltarget'){const L=learner(b.dataset.l);L.targets=L.targets.filter(x=>x.id!==t)}
@@ -301,14 +346,15 @@ document.addEventListener('click',e=>{
   else if(a==='dl'){const csvF=b.dataset.f==='csv';const blob=new Blob([csvF?csv():JSON.stringify(st,null,1)],{type:csvF?'text/csv':'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='tabula-'+today()+(csvF?'.csv':'.json');document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('If nothing downloaded, use Copy');return}
   else if(a==='importtext'){importJSON($('#importText').value);return}
   else return;
-  save();render();
+  save();
+  if(st.live&&(['tap','untap','dur','trial','untrial','ivstop','ivmark','ivans','ivundo'].includes(a)||(a==='ivstart'&&wasRun)))refreshCard(t);else render();
 });
 document.addEventListener('submit',e=>{
   const f=e.target;if(f.method==='dialog')return;e.preventDefault();const d=Object.fromEntries(new FormData(f));
-  if(f.id==='startForm'){st.live={id:uid(),learnerId:d.learner,date:d.date||today(),setting:d.setting,ms:0,startedAt:Date.now(),counts:{},durations:{},episodes:{},running:{},trials:{},abc:[],notes:''}}
+  if(f.id==='startForm'){st.live={id:uid(),learnerId:d.learner,date:d.date||today(),setting:d.setting,ms:0,startedAt:Date.now(),counts:{},durations:{},episodes:{},running:{},trials:{},iv:{},abc:[],notes:''}}
   else if(f.id==='abcForm'){const n=new Date();st.live.abc.push({time:n.toTimeString().slice(0,5),a:d.a,b:d.b,c:d.c})}
   else if(f.id==='addLearner'){dropSample();st.learners.push({id:uid(),code:d.code.trim(),note:d.note.trim(),targets:[]})}
-  else if(f.classList.contains('addTarget')){learner(f.dataset.l).targets.push({id:uid(),name:d.name.trim(),kind:d.kind,def:d.def.trim()})}
+  else if(f.classList.contains('addTarget')){learner(f.dataset.l).targets.push(Object.assign({id:uid(),name:d.name.trim(),kind:d.kind,def:d.def.trim()},d.kind==='interval'?{method:d.method,len:Math.min(600,Math.max(5,Math.round(+d.len)||30))}:{}))}
   save();render();
 });
 document.addEventListener('input',e=>{if(e.target.id==='notes'&&st.live){st.live.notes=e.target.value;save()}});

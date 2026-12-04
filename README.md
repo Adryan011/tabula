@@ -10,6 +10,7 @@ Most ABA data-collection software is paid and closed-source. Tabula gives Regist
 
 - **Frequency recording:** a large tap counter for each behavior, with undo and a live rate per hour.
 - **Duration recording:** tap to start and stop timing each episode. Tabula adds up the total time and counts the episodes.
+- **Interval recording:** partial interval, whole interval and momentary time sampling (MTS), with an interval length you set for each target. For partial interval you tap when the behavior occurs. For whole interval and MTS, Tabula asks a yes/no question at the end of each interval, and the phone vibrates where supported. Unanswered intervals are left out of the percentage.
 - **Discrete trial training (DTT):** record each trial as independent (+), incorrect or no response (−), or prompted. The prompt levels are gestural, verbal, model, partial physical and full physical. Tabula shows the percentage of independent trials as you go.
 - **ABC data:** log antecedent, behavior and consequence entries with time stamps. Common options are suggested.
 - **Session timer:** pause and resume a session. Each session records its setting (school, home, community, clinic).
@@ -43,12 +44,12 @@ To use it on a tablet, you can host it for free with GitHub Pages. In the reposi
 | Frequency | Each occurrence | Rate per hour |
 | Duration | Start and stop of each episode | Total minutes per session |
 | Trials (DTT) | +, −, or prompt level per trial | % independent |
+| Interval (partial, whole, MTS) | + or − for each interval | % of intervals scored |
 
 ## Roadmap
 
 Ideas for future versions, and contributions are welcome:
 
-- Partial and whole interval recording, and momentary time sampling
 - Phase-change lines and goal lines on graphs
 - Mastery criteria and target status (baseline, acquisition, maintenance)
 - Task analysis (chaining) data
