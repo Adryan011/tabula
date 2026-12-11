@@ -132,6 +132,75 @@ def browser_checks(pw):
     pg4.click('[data-act=open]')
     check('2 occurrences' in pg4.inner_text('.report'), 'data saved by version 1.0 still opens')
 
+    # 8. Backup reminder and storage protection
+    day = 86400000
+    real = {"learners": [{"id": "L9", "code": "Z9", "targets": [{"id": "x1", "name": "Old", "kind": "frequency", "def": ""}]}],
+            "sessions": [{"id": "r1", "learnerId": "L9", "date": "2026-12-01", "setting": "Home", "ms": 600000,
+                          "counts": {"x1": 1}, "durations": {}, "episodes": {}, "trials": {}, "abc": [], "notes": ""}],
+            "live": None}
+
+    def with_backup(p, data, bk):
+        p.evaluate('([d,b])=>{localStorage.setItem("tabula.v1",JSON.stringify(d));'
+                   'if(b===null)localStorage.removeItem("tabula.backup");else localStorage.setItem("tabula.backup",JSON.stringify(b))}', [data, bk])
+        p.reload(); p.wait_for_timeout(300)
+        return p.locator('#bkRemind').count() == 1
+
+    pg5 = page(width=390)
+    check(pg5.locator('#bkRemind').count() == 0, 'no backup reminder for sample data')
+    check(with_backup(pg5, real, None), 'backup reminder shows when no backup was ever made')
+    old_bk = pg5.evaluate('Date.now()') - 10 * day
+    check(with_backup(pg5, real, {"last": old_bk}), 'backup reminder shows when the last backup is over 7 days old')
+    check('10 days ago' in pg5.inner_text('#bkRemind'), 'backup reminder says how old the last backup is')
+    check(not with_backup(pg5, real, {"last": pg5.evaluate('Date.now()') - 2 * day}), 'no backup reminder after a recent backup')
+    check(not with_backup(pg5, dict(real, sample=True), None), 'no backup reminder when the data is sample data')
+    check(with_backup(pg5, real, None), 'backup reminder is back for the next checks')
+    check(pg5.evaluate('document.documentElement.scrollWidth') <= 390, 'backup reminder fits a phone screen')
+    pg5.click('[data-act=later]'); pg5.wait_for_timeout(200)
+    check(pg5.locator('#bkRemind').count() == 0, 'backup reminder can be dismissed')
+    pg5.reload(); pg5.wait_for_timeout(300)
+    check(pg5.locator('#bkRemind').count() == 0, 'dismissed reminder stays hidden for a day')
+    check(with_backup(pg5, real, {"later": pg5.evaluate('Date.now()') - 2 * day}), 'dismissed reminder returns after a day')
+    pg5.click('[data-act=gobackup]'); pg5.wait_for_timeout(200)
+    check(pg5.evaluate('location.hash') == '#data' and pg5.evaluate('document.activeElement.dataset.f') == 'json',
+          'Back up now opens the backup download')
+    check('Home Screen' in pg5.inner_text('main'), 'data tab explains adding Tabula to the Home Screen')
+    check('not made a backup' in pg5.inner_text('#lastBk'), 'data tab says no backup was made yet')
+    with pg5.expect_download():
+        pg5.click('[data-act=dl][data-f=json]')
+    check('Last backup' in pg5.inner_text('#lastBk'), 'downloading a backup records its date')
+    check(pg5.evaluate('JSON.parse(localStorage.getItem("tabula.v1")).sessions.length') == 1 and
+          'last' not in pg5.evaluate('localStorage.getItem("tabula.v1")'), 'backup date is kept apart from the saved data')
+    pg5.click('[data-tab=session]'); pg5.wait_for_timeout(200)
+    check(pg5.locator('#bkRemind').count() == 0, 'backup reminder disappears after a backup')
+    # Copy backup also counts as a backup
+    pg5.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    with_backup(pg5, real, None)
+    pg5.click('[data-tab=data]'); pg5.click('[data-act=copy][data-f=json]'); pg5.wait_for_timeout(300)
+    check('Last backup' in pg5.inner_text('#lastBk'), 'copying a backup records its date')
+    pg5.click('[data-act=copy][data-f=csv]'); pg5.wait_for_timeout(200)
+    # Spanish reminder
+    pg6 = page(width=390, locale='es-ES')
+    with_backup(pg6, real, None)
+    check('Haz una copia de seguridad' in pg6.inner_text('#bkRemind'), 'backup reminder is in Spanish')
+
+    # Persistent storage: requested when there is real data; page still works without navigator.storage
+    ctx = b.new_context(locale='en-US')
+    ctx.add_init_script('window.__persist=0;Object.defineProperty(Navigator.prototype,"storage",{configurable:true,get:()=>({'
+                        'persisted:()=>Promise.resolve(false),persist:()=>{window.__persist++;return Promise.resolve(true)}})})')
+    p7 = ctx.new_page(); p7.on('pageerror', lambda e: errors.append(str(e)))
+    p7.goto(APP); p7.wait_for_timeout(300)
+    check(p7.evaluate('window.__persist') == 0, 'persistent storage is not requested for sample data')
+    p7.evaluate('d=>localStorage.setItem("tabula.v1",JSON.stringify(d))', real); p7.reload(); p7.wait_for_timeout(300)
+    check(p7.evaluate('window.__persist') == 1, 'persistent storage is requested when there is real data')
+    ctx.close()
+    ctx = b.new_context(locale='en-US')
+    ctx.add_init_script('Object.defineProperty(Navigator.prototype,"storage",{configurable:true,get:()=>undefined})')
+    p8 = ctx.new_page(); p8.on('pageerror', lambda e: errors.append(str(e)))
+    p8.goto(APP); p8.evaluate('d=>localStorage.setItem("tabula.v1",JSON.stringify(d))', real); p8.reload(); p8.wait_for_timeout(300)
+    check(p8.locator('#bkRemind').count() == 1 and p8.locator('#startForm').count() == 1,
+          'page still loads when navigator.storage is missing')
+    ctx.close()
+
     check(not errors, 'no JavaScript errors' + (f': {errors}' if errors else ''))
     b.close()
 

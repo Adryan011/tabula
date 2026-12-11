@@ -2,6 +2,17 @@
 
 All notable changes to Tabula are listed here.
 
+## 2.1.0 (2026-12-10)
+
+### Added
+- Backup reminder: when you have recorded real sessions and haven't downloaded or copied a backup in the last 7 days, the Session tab shows a short reminder with a **Back up now** button. **Remind me tomorrow** hides it for a day. It never shows for sample data or during a live session.
+- The Export section shows the date of your last backup on this device.
+- Tabula asks the browser to keep its storage (`navigator.storage.persist()`) once you have real data, so the browser is less likely to clear it. Nothing is sent anywhere, and browsers without this feature work as before.
+- "Where your data lives" explains that on iPhone and iPad, adding Tabula to the Home Screen stops Safari from erasing its data after 7 days without a visit.
+
+### Notes
+- The backup date is stored in its own key (`tabula.backup`). The saved data format (`tabula.v1`) is unchanged.
+
 ## 2.0.0 (2026-12-04)
 
 ### Added
