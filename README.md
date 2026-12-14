@@ -71,6 +71,10 @@ To run it without the internet, download `index.html` and open it in any modern 
 | Interval (partial, whole, MTS) | + or − for each interval | % of intervals scored |
 | Task analysis | Prompt level for each step, per run | % of steps independent |
 
+## Tabula Kids
+
+**[Tabula Kids](library/)** is a sister project in the `library` folder: free learning games for young children, designed to work for autistic learners. It has a pre-K level and a second-grade level with a picture schedule, tokens, a break button and a calm look. Everything is read aloud, and nothing leaves the device. Play it at **[tabula-kids.vercel.app](https://tabula-kids.vercel.app)** or **[adryan011.github.io/tabula/library](https://adryan011.github.io/tabula/library/)**, and see the [build guide](library/docs/BUILD-YOUR-OWN.md) to make one for your own child or classroom. It is separate from the Tabula app and does not touch its data.
+
 ## Roadmap
 
 See [ROADMAP.md](ROADMAP.md) for what's coming next, and [docs/research-log.md](docs/research-log.md) for the research behind it. Contributions are welcome.
