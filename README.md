@@ -73,7 +73,7 @@ To run it without the internet, download `index.html` and open it in any modern 
 
 ## Tabula Kids
 
-**[Tabula Kids](library/)** is a sister project in the `library` folder: free learning games for young children, designed to work for autistic learners. It has a pre-K level and a second-grade level with a picture schedule, tokens, a break button and a calm look. Everything is read aloud, and nothing leaves the device. A Latin American Spanish version is at [adryan011.github.io/tabula/library/es](https://adryan011.github.io/tabula/library/es/). Play it at **[tabula-kids.vercel.app](https://tabula-kids.vercel.app)** or **[adryan011.github.io/tabula/library](https://adryan011.github.io/tabula/library/)**, and see the [build guide](library/docs/BUILD-YOUR-OWN.md) to make one for your own child or classroom. It is separate from the Tabula app and does not touch its data.
+**[Tabula Kids](library/)** is a sister project in the `library` folder: free learning games for young children, designed to work for autistic learners. It has a pre-K level and a second-grade level with a picture schedule, tokens, a break button and a calm look. Everything is read aloud, and nothing leaves the device. Both levels are also in Latin American Spanish at [adryan011.github.io/tabula/library/es](https://adryan011.github.io/tabula/library/es/). Play it at **[tabula-kids.vercel.app](https://tabula-kids.vercel.app)** or **[adryan011.github.io/tabula/library](https://adryan011.github.io/tabula/library/)**, and see the [build guide](library/docs/BUILD-YOUR-OWN.md) to make one for your own child or classroom. It is separate from the Tabula app and does not touch its data.
 
 ## Roadmap
 

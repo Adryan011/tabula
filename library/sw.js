@@ -1,6 +1,6 @@
-// Tabula Kids offline cache, version 86ae9eaa19. It stores only the site's own files and fonts.
-const CACHE='tabula-kids-86ae9eaa19';
-const CORE=['./','index.html','prek/','prek/index.html','prek/stickers.json','grade2/','grade2/index.html','es/','es/index.html','es/prek/','es/prek/index.html','es/prek/stickers.json','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+// Tabula Kids offline cache, version 5c53365438. It stores only the site's own files and fonts.
+const CACHE='tabula-kids-5c53365438';
+const CORE=['./','index.html','prek/','prek/index.html','prek/stickers.json','grade2/','grade2/index.html','es/','es/index.html','es/prek/','es/prek/index.html','es/prek/stickers.json','es/grade2/','es/grade2/index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('tabula-kids-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

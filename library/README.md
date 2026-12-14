@@ -17,7 +17,12 @@ Both levels read every instruction aloud, have a break button with a calm breath
 
 ## En español
 
-A Latin American Spanish version lives in [es/](es/): a Spanish landing page and **Pequeños aprendices** (Little Learners), with a Spanish voice, the alphabet with Ñ, and Spanish reading games (vowels, syllables, rhymes, frequent words, reading and building words). The Second Grade level is being translated next. Each page has a link to switch languages.
+Both levels are also available in Latin American Spanish in [es/](es/), with a Spanish voice and a link on every page to switch languages.
+
+- **Pequeños aprendices** (Little Learners): the alphabet with Ñ, vowels, syllables (ma, me, mi), rhymes, frequent words, and reading and building words.
+- **Segundo grado** (Second Grade): Spanish frequent words with sentences, blending syllables, diphthongs, the silent h and the u in que/qui/gue/gui, rhyming families, spelling, prefixes and suffixes, al and del, plurals, the preterite, synonyms, compound words, punctuation with ¿? and ¡!, and alphabetical order with ñ. Math, time, money, science, social skills, the scene maker and the full teaching guide are translated.
+
+The Spanish pages are generated from the English ones by a translation pass, so they stay in step when the English pages change.
 
 ## Privacy
 
