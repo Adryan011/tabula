@@ -2,6 +2,16 @@
 
 All notable changes to Tabula are listed here.
 
+## 2.2.0 (2026-12-14)
+
+### Added
+- **Free resources for RBTs** at `/resources/`, in English and Castilian Spanish:
+  - Seven printable data sheets (frequency, duration, latency, DTT, interval and momentary time sampling, ABC, task analysis). You can fill them in on screen or print them blank, and each has a one-page PDF in both languages, built by `resources/build_pdfs.py`.
+  - An IOA calculator covering nine standard methods, with each formula worked through.
+  - Guides to choosing a measurement method and writing operational definitions, a quick start, and an English–Spanish glossary of about 70 terms.
+- The Data and privacy tab links to the resources.
+- The test suite checks the resources: both languages, phone layout, links, PDFs, privacy, and every IOA formula against hand-worked answers.
+
 ## 2.1.0 (2026-12-10)
 
 ### Added

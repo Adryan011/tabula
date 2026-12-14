@@ -2,6 +2,14 @@
 
 Findings that shape Tabula: the field of Behavior Analysis, data-collection practice, other tools, and what users ask for. Newest first. Every finding names its source, and findings are summarized in our own words.
 
+## 2026-12-14: Sources for the new resources
+
+Sources checked for the data sheets, IOA calculator, guides and glossary published in 2.2.0.
+
+- **RBT Test Content Outline (3rd ed.), in effect since January 1, 2026.** Domain A, Data Collection and Graphing, is 13 of 75 scored questions. Its tasks cover continuous measurement (frequency, duration, latency, interresponse time), discontinuous measurement (partial interval, whole interval, momentary time sampling), permanent product, graphing, observable and measurable descriptions, summarizing data, identifying trends, and the risks of unreliable data and poor procedural fidelity. Source: [BACB, RBT Test Content Outline (3rd ed.)](https://www.bacb.com/wp-content/rbt-outline-3rdEd/). For Tabula: the measurement guide and data sheets follow these tasks. Latency, interresponse time and permanent product are not yet in the app.
+- **Standard IOA algorithms.** Reed and Azulay describe the usual single-subject agreement calculations: total count, partial agreement within intervals (mean count-per-interval), exact agreement, trial-by-trial, interval-by-interval, scored-interval, unscored-interval, total duration and mean duration-per-interval. Source: Reed, D. D., & Azulay, R. L. (2011), *Behavior Analysis in Practice*, 4(2), 45–52, [PMC3357100](https://pmc.ncbi.nlm.nih.gov/articles/PMC3357100/). For Tabula: the IOA calculator implements these nine, and the test suite checks each against hand-worked examples. In-app IOA stays on the roadmap.
+- **Translating behavioral terms into Spanish.** Virués-Ortega and colleagues set out a method for translating behavior-analytic terms, prefer *conducta* for behavior, and show that usage differs between Spain and Mexico (for example *fiabilidad* and *confiabilidad*). Source: *The Behavior Analyst*, 38(1), 127–135 (2015), [PMC4883497](https://pmc.ncbi.nlm.nih.gov/articles/PMC4883497/). For Tabula: the glossary uses Castilian terms, like the app, and lists the common variants under each term.
+
 ## 2026-12-07: Data loss risk on iPhone and iPad, offline use, no new RBT rules
 
 GitHub: no issues, comments or pull requests yet.

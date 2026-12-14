@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="Printable ABA data sheets · Tabula" data-title-es="Hojas de registro ABA imprimibles · Tabula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printable ABA data sheets · Tabula</title>
+<meta name="description" content="Free printable ABA data sheets in English and Spanish: frequency, duration, latency, DTT, interval and momentary time sampling, ABC and task analysis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.picker a{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);color:var(--ink);text-decoration:none}
+.picker a[aria-current=true]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:700}
+.paperwrap{overflow-x:auto;padding-bottom:8px}
+.paper{width:8in;min-height:10in;background:#fff;color:#000;margin:0 auto;padding:.4in .45in;box-shadow:0 2px 12px rgb(0 0 0/.15);font-size:11pt;line-height:1.35}
+.ds{display:none}.ds.active{display:block}
+.ds h2{font-size:17pt;margin:0 0 2px}
+.ds .sub{font-size:9.5pt;margin:0 0 10px;color:#333}
+.hdr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;margin-bottom:8px}
+.hdr label,.tgt label{display:flex;gap:6px;align-items:end;font-size:9.5pt;color:#000;white-space:nowrap}
+.fill{flex:1;border:0;border-bottom:1px solid #000;border-radius:0;min-height:22px;padding:0 2px;font-size:10.5pt;background:transparent;color:#000;min-width:0}
+.tgt{display:grid;gap:6px;margin-bottom:10px}
+table.g{border-collapse:collapse;width:100%;font-size:9.5pt;margin:4px 0 8px}
+table.g th,table.g td{border:1px solid #000;padding:3px 5px;height:26px;vertical-align:middle;text-align:left}
+table.g th{background:#e9efef;font-weight:700}
+table.g td.c,table.g th.c{text-align:center}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);border-top:1px solid #000;border-left:1px solid #000;margin:4px 0 8px}
+.cells div{border-right:1px solid #000;border-bottom:1px solid #000;height:66px;font-size:7.5pt;padding:1px 3px;color:#444}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin-top:6px}
+.sum label{display:flex;gap:6px;align-items:end;font-size:9.5pt;color:#000}
+.formula{font-size:8.5pt;color:#333;margin:2px 0 0}
+.legend{font-size:8.5pt;border:1px solid #000;padding:4px 6px;margin:6px 0}
+.checks{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:9.5pt;margin:4px 0}
+.box{display:inline-block;width:11px;height:11px;border:1px solid #000;margin-inline-end:4px;vertical-align:-1px}
+.foot{margin-top:10px;font-size:8pt;color:#444;border-top:1px solid #999;padding-top:4px;display:flex;justify-content:space-between;gap:10px}
+@page{size:letter;margin:0}
+@media print{
+  .paperwrap{overflow:visible}
+  .paper{box-shadow:none;width:auto;min-height:0;margin:0;padding:.45in .5in}
+  .fill{border-bottom:1px solid #000}
+}
+</style>
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="top"><div><a class="home" href="./">Tabula</a><span class="crumb"><span lang="en">Resources · Printable data sheets</span><span lang="es">Recursos · Hojas de registro imprimibles</span></span><button class="langbtn" id="langBtn">Español</button></div></header>
+<main>
+  <div class="noprint">
+    <h1><span lang="en">Printable ABA data sheets</span><span lang="es">Hojas de registro ABA imprimibles</span></h1>
+    <p class="lead"><span lang="en">Free, in English and Spanish. Fill in the top on screen or print it blank. Each sheet fits one US Letter page.</span><span lang="es">Gratuitas, en inglés y en español. Rellena la cabecera en pantalla o imprímela en blanco. Cada hoja cabe en una página tamaño carta.</span></p>
+    <nav class="picker" id="picker" aria-label="Sheets"></nav>
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn primary" id="printBtn"><span lang="en">Print this sheet</span><span lang="es">Imprimir esta hoja</span></button>
+      <a class="btn" id="pdfLink" href="#"><span lang="en">Download PDF</span><span lang="es">Descargar PDF</span></a>
+      <button class="btn" id="clearBtn"><span lang="en">Clear the filled-in fields</span><span lang="es">Borrar los campos rellenados</span></button>
+    </div>
+    <p class="muted"><span lang="en">Use a learner code or initials, never a full name. What you type here stays on this page and is not saved or sent anywhere.</span><span lang="es">Usa un código o las iniciales del alumno, nunca el nombre completo. Lo que escribas aquí se queda en esta página: no se guarda ni se envía a ningún sitio.</span></p>
+  </div>
+  <div class="paperwrap"><div class="paper" id="paper"></div></div>
+</main>
+<footer class="site noprint"><span lang="en">Part of <a href="../">Tabula</a>, free and open source (MIT). <a href="./">All resources</a></span><span lang="es">Parte de <a href="../">Tabula</a>, gratuito y de código abierto (MIT). <a href="./">Todos los recursos</a></span></footer>
+
+<script>
+{
+const b=(en,es)=>`<span lang="en">${en}</span><span lang="es">${es}</span>`;
+const f=(en,es,w)=>`<label>${b(en,es)}<input class="fill" ${w?`style="max-width:${w}"`:''}></label>`;
+const rows=(n,cols)=>Array.from({length:n},(_,i)=>`<tr>${cols.map((c,k)=>`<td class="${c.c?'c':''}" ${c.w?`style="width:${c.w}"`:''}>${c.num&&k===0?i+1:''}</td>`).join('')}</tr>`).join('');
+const head=cols=>`<tr>${cols.map(c=>`<th class="${c.c?'c':''}" ${c.w?`style="width:${c.w}"`:''}>${c.t}</th>`).join('')}</tr>`;
+const HDR=`<div class="hdr">${f('Learner code','Código del alumno')}${f('Date','Fecha')}${f('Setting','Entorno')}${f('Observer','Observador')}${f('Start time','Hora de inicio')}${f('End time','Hora de fin')}</div>`;
+const TGT=(en='Target behavior',es='Conducta objetivo')=>`<div class="tgt">${f(en,es)}${f('Operational definition','Definición operativa')}<label><input class="fill"></label></div>`;
+const FOOT=`<div class="foot"><span>${b('Tabula free data sheet · adryan011.github.io/tabula/resources','Hoja de registro gratuita de Tabula · adryan011.github.io/tabula/resources')}</span><span>${b('Use codes, not names. Record as it happens.','Usa códigos, no nombres. Registra en el momento.')}</span></div>`;
+const PROMPTS=b('<b>Codes:</b> + independent · G gestural · V verbal · M model · PP partial physical · FP full physical · − incorrect or no response','<b>Códigos:</b> + independiente · G ayuda gestual · V ayuda verbal · M modelado · PP ayuda física parcial · FP ayuda física total · − incorrecto o sin respuesta');
+
+const SHEETS=[
+ {id:'frequency',en:'Frequency (event recording)',es:'Frecuencia (registro de eventos)',
+  sub:b('Count each occurrence of the behavior. Use one row per time block, for example every 10 minutes.','Cuenta cada vez que ocurre la conducta. Usa una fila por bloque de tiempo, por ejemplo cada 10 minutos.'),
+  body:()=>{const c=[{t:b('Time block (from–to)','Bloque de tiempo (de–a)'),w:'26%'},{t:b('Tally marks','Marcas de conteo')},{t:b('Count','Total'),w:'13%',c:1}];
+   return `<table class="g">${head(c)}${rows(22,c)}</table>
+   <div class="sum">${f('Total count','Total de veces')}${f('Observation time (min)','Tiempo de observación (min)')}${f('Rate per hour','Tasa por hora')}${f('Rate per minute','Tasa por minuto')}</div>
+   <p class="formula">${b('Rate per hour = total count ÷ observation minutes × 60. Rate per minute = total count ÷ observation minutes.','Tasa por hora = total de veces ÷ minutos de observación × 60. Tasa por minuto = total de veces ÷ minutos de observación.')}</p>`}},
+ {id:'duration',en:'Duration recording',es:'Registro de duración',
+  sub:b('Write the time each episode starts and ends. An episode starts when the definition is first met and ends when it is no longer met.','Anota la hora en que empieza y termina cada episodio. Un episodio empieza cuando se cumple la definición y termina cuando deja de cumplirse.'),
+  body:()=>{const c=[{t:'#',w:'7%',c:1,num:1},{t:b('Start','Inicio'),c:1},{t:b('End','Fin'),c:1},{t:b('Duration (min:s)','Duración (min:s)'),c:1},{t:b('Notes','Notas'),w:'32%'}];
+   return `<table class="g">${head(c)}${rows(21,c)}</table>
+   <div class="sum">${f('Number of episodes','Número de episodios')}${f('Total duration','Duración total')}${f('Mean duration per episode','Duración media por episodio')}${f('% of session','% de la sesión')}</div>
+   <p class="formula">${b('Mean duration = total duration ÷ number of episodes. % of session = total duration ÷ session length × 100.','Duración media = duración total ÷ número de episodios. % de la sesión = duración total ÷ duración de la sesión × 100.')}</p>`}},
+ {id:'latency',en:'Latency recording',es:'Registro de latencia',
+  sub:b('Latency is the time from the instruction or cue (SD) to the start of the response.','La latencia es el tiempo que pasa desde la instrucción o señal (Ed) hasta que empieza la respuesta.'),
+  body:()=>{const c=[{t:'#',w:'7%',c:1,num:1},{t:b('Instruction (SD)','Instrucción (Ed)'),w:'30%'},{t:b('Instruction time','Hora de la instrucción'),c:1},{t:b('Response began','Empezó la respuesta'),c:1},{t:b('Latency (s)','Latencia (s)'),c:1}];
+   return `<table class="g">${head(c)}${rows(21,c)}</table>
+   <div class="sum">${f('Mean latency (s)','Latencia media (s)')}${f('Number of trials','Número de ensayos')}${f('Shortest (s)','Mínima (s)')}${f('Longest (s)','Máxima (s)')}</div>
+   <p class="formula">${b('Mean latency = sum of all latencies ÷ number of trials. If there was no response, write "NR" and leave it out of the mean.','Latencia media = suma de todas las latencias ÷ número de ensayos. Si no hubo respuesta, escribe «NR» y no la incluyas en la media.')}</p>`}},
+ {id:'dtt',en:'Discrete trial teaching (DTT)',es:'Enseñanza por ensayos discretos (DTT)',
+  sub:b('One row per target. Write a code in each box for each trial.','Una fila por objetivo. Escribe un código en cada casilla para cada ensayo.'),tgt:false,
+  body:()=>{const c=[{t:b('Target','Objetivo'),w:'25%'},...Array.from({length:10},(_,i)=>({t:i+1,c:1})),{t:b('% indep.','% indep.'),w:'10%',c:1}];
+   return `<div class="legend">${PROMPTS}</div><table class="g">${head(c)}${Array.from({length:12},()=>`<tr>${c.map(()=>`<td style="height:46px"></td>`).join('')}</tr>`).join('')}</table>
+   <p class="formula">${b('% independent = trials marked + ÷ trials run × 100.','% independiente = ensayos marcados con + ÷ ensayos realizados × 100.')}</p>`}},
+ {id:'interval',en:'Interval recording and momentary time sampling',es:'Registro por intervalos y muestreo momentáneo de tiempo',
+  sub:b('Mark + or − in each interval box. Use a timer that signals the end of each interval.','Marca + o − en cada casilla de intervalo. Usa un temporizador que avise al final de cada intervalo.'),
+  body:()=>`<div class="checks"><span><span class="box"></span>${b('Partial interval: + if the behavior happened at any time in the interval','Intervalo parcial: + si la conducta ocurrió en cualquier momento del intervalo')}</span><span><span class="box"></span>${b('Whole interval: + only if it lasted the entire interval','Intervalo completo: + solo si duró todo el intervalo')}</span><span><span class="box"></span>${b('Momentary time sampling: + if it is happening at the moment the interval ends','Muestreo momentáneo: + si está ocurriendo en el instante en que termina el intervalo')}</span></div>
+   <div class="sum" style="margin-bottom:4px">${f('Interval length (s)','Duración del intervalo (s)')}${f('Number of intervals','Número de intervalos')}</div>
+   <div class="cells">${Array.from({length:60},(_,i)=>`<div>${i+1}</div>`).join('')}</div>
+   <div class="sum">${f('Intervals scored +','Intervalos con +')}${f('% of intervals','% de intervalos')}</div>
+   <p class="formula">${b('% of intervals = intervals scored + ÷ intervals observed × 100. Partial interval tends to overestimate, and whole interval to underestimate, how much the behavior occurred.','% de intervalos = intervalos con + ÷ intervalos observados × 100. El intervalo parcial tiende a sobrestimar la conducta y el intervalo completo, a subestimarla.')}</p>`},
+ {id:'abc',en:'ABC data (antecedent, behavior, consequence)',es:'Registro ABC (antecedente, conducta, consecuencia)',
+  sub:b('Write what was seen and heard, in order. Describe actions, not guesses about feelings or intentions.','Escribe lo que se vio y se oyó, en orden. Describe acciones, no suposiciones sobre sentimientos o intenciones.'),
+  body:()=>{const c=[{t:b('Time','Hora'),w:'11%',c:1},{t:b('Antecedent: what happened just before','Antecedente: qué pasó justo antes')},{t:b('Behavior: what the learner did','Conducta: qué hizo el alumno')},{t:b('Consequence: what happened just after','Consecuencia: qué pasó justo después')}];
+   return `<table class="g">${head(c)}${Array.from({length:9},()=>`<tr>${c.map(()=>`<td style="height:72px"></td>`).join('')}</tr>`).join('')}</table>`}},
+ {id:'chain',en:'Task analysis (chaining)',es:'Análisis de tareas (encadenamiento)',
+  sub:b('List the steps in order. In each column, write a code for every step of one run.','Escribe los pasos en orden. En cada columna, anota un código para cada paso de un intento.'),
+  body:()=>{const c=[{t:'#',w:'6%',c:1,num:1},{t:b('Step','Paso'),w:'36%'},...Array.from({length:6},()=>({t:b('Date / run','Fecha / intento'),c:1}))];
+   return `<div class="checks"><span><span class="box"></span>${b('Forward chaining','Encadenamiento hacia delante')}</span><span><span class="box"></span>${b('Backward chaining','Encadenamiento hacia atrás')}</span><span><span class="box"></span>${b('Total task','Tarea completa')}</span></div>
+   <div class="legend">${PROMPTS}</div><table class="g">${head(c)}${rows(20,c)}<tr><th colspan="2">${b('% steps independent','% de pasos independientes')}</th>${'<td></td>'.repeat(6)}</tr></table>
+   <p class="formula">${b('% steps independent = steps marked + ÷ steps scored × 100.','% de pasos independientes = pasos marcados con + ÷ pasos puntuados × 100.')}</p>`}},
+];
+
+const paper=document.getElementById('paper'),picker=document.getElementById('picker');
+paper.innerHTML=SHEETS.map(s=>`<section class="ds" id="sheet-${s.id}"><h2>${b(s.en,s.es)}</h2><p class="sub">${s.sub}</p>${HDR}${s.tgt===false?'':TGT()}${s.body()}${FOOT}</section>`).join('');
+picker.innerHTML=SHEETS.map(s=>`<a href="#${s.id}" data-id="${s.id}">${b(s.en.replace(/ \(.*\)$/,''),s.es.replace(/ \(.*\)$/,''))}</a>`).join('');
+function show(){
+  const id=SHEETS.some(s=>s.id===location.hash.slice(1))?location.hash.slice(1):SHEETS[0].id;
+  for(const s of document.querySelectorAll('.ds'))s.classList.toggle('active',s.id==='sheet-'+id);
+  for(const a of picker.querySelectorAll('a'))a.setAttribute('aria-current',a.dataset.id===id);
+  updatePdf(id);
+}
+function updatePdf(id){id=id||location.hash.slice(1)||SHEETS[0].id;document.getElementById('pdfLink').href=`pdf/${window.tabulaLang?tabulaLang():'en'}/${id}.pdf`}
+addEventListener('hashchange',show);
+document.addEventListener('tabula:lang',()=>updatePdf());
+document.getElementById('printBtn').addEventListener('click',()=>{try{print()}catch(e){}});
+document.getElementById('clearBtn').addEventListener('click',()=>{for(const i of document.querySelectorAll('.fill'))i.value=''});
+show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="Free ABA resources for RBTs · Tabula" data-title-es="Recursos ABA gratuitos para RBT · Tabula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free ABA resources for RBTs · Tabula</title>
+<meta name="description" content="Free, open-source ABA resources for RBTs in English and Spanish: printable data sheets, an IOA calculator, a measurement guide, operational definitions and a bilingual glossary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:8px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.stack-sheets{position:relative;height:230px}
+.stack-sheets>div{position:absolute;width:62%;height:200px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 14px rgb(0 0 0/.12);padding:12px;color:#000}
+.stack-sheets>div:nth-child(1){left:2%;top:22px;transform:rotate(-5deg)}
+.stack-sheets>div:nth-child(2){left:20%;top:10px;transform:rotate(2deg)}
+.stack-sheets>div:nth-child(3){left:36%;top:26px;transform:rotate(6deg)}
+.stack-sheets b{font-size:12px;display:block;margin-bottom:6px}
+.stack-sheets i{display:block;height:9px;border-bottom:1px solid #999;margin-bottom:7px}
+.stack-sheets .g{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #000;border-left:1px solid #000}
+.stack-sheets .g span{height:18px;border-right:1px solid #000;border-bottom:1px solid #000}
+.card .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.card a.title{font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}
+.card a.title:hover{color:var(--teal)}
+.sheetlist{columns:2 200px;padding-left:18px}
+</style>
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="top"><div><a class="home" href="../">Tabula</a><span class="crumb"><span lang="en">Resources</span><span lang="es">Recursos</span></span><button class="langbtn" id="langBtn">Español</button></div></header>
+<main>
+  <section class="hero">
+    <div>
+      <h1><span lang="en">Free ABA resources for RBTs</span><span lang="es">Recursos ABA gratuitos para RBT</span></h1>
+      <p class="lead"><span lang="en">Printable data sheets, an agreement calculator and short guides, in English and Spanish. Free and open source, with no sign-up. Made by an RBT, alongside the <a href="../">Tabula</a> data-collection app.</span><span lang="es">Hojas de registro imprimibles, una calculadora de acuerdo y guías breves, en inglés y en español. Gratuitos y de código abierto, sin registro. Hechos por un RBT, junto a la aplicación de registro de datos <a href="../">Tabula</a>.</span></p>
+    </div>
+    <div class="stack-sheets" aria-hidden="true">
+      <div><b>ABC</b><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div><b>DTT</b><div class="g"></div></div>
+      <div><b>MTS</b><div class="g"></div></div>
+    </div>
+  </section>
+
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><a class="title" href="sheets.html"><span lang="en">Printable data sheets</span><span lang="es">Hojas de registro imprimibles</span></a>
+      <p style="margin:0"><span lang="en">Seven one-page sheets you can fill in on screen or print blank, each with the formula for its summary.</span><span lang="es">Siete hojas de una página que puedes rellenar en pantalla o imprimir en blanco, cada una con la fórmula de su resumen.</span></p>
+      <ul class="sheetlist muted" id="sheetlist"></ul></div>
+    <div class="card"><a class="title" href="ioa.html"><span lang="en">IOA calculator</span><span lang="es">Calculadora de IOA</span></a>
+      <p style="margin:0"><span lang="en">Interobserver agreement for counts, trials, durations and intervals, with each formula worked through step by step and disagreements highlighted.</span><span lang="es">Acuerdo entre observadores para conteos, ensayos, duraciones e intervalos, con cada fórmula paso a paso y los desacuerdos resaltados.</span></p></div>
+    <div class="card"><a class="title" href="measurement.html"><span lang="en">Choosing a measurement method</span><span lang="es">Cómo elegir un método de medida</span></a>
+      <p style="margin:0"><span lang="en">Which measure answers which question, the bias of interval methods, worked calculations, and reading graphs. Mapped to the RBT Test Content Outline (3rd ed.).</span><span lang="es">Qué medida responde a cada pregunta, el sesgo de los métodos por intervalos, cálculos resueltos y cómo leer gráficas. Según el RBT Test Content Outline (3.ª ed.).</span></p></div>
+    <div class="card"><a class="title" href="definitions.html"><span lang="en">Writing operational definitions</span><span lang="es">Cómo escribir definiciones operativas</span></a>
+      <p style="margin:0"><span lang="en">A five-point checklist, a template, and vague-to-clear rewrites of common targets.</span><span lang="es">Una lista de cinco puntos, una plantilla y ejemplos de objetivos habituales, de lo vago a lo claro.</span></p></div>
+    <div class="card"><a class="title" href="glossary.html"><span lang="en">English–Spanish ABA glossary</span><span lang="es">Glosario ABA inglés–español</span></a>
+      <p style="margin:0"><span lang="en">About 70 terms with the Spanish used in Spain, common Latin American variants, and short meanings. Searchable.</span><span lang="es">Unos 70 términos con el español de España, variantes latinoamericanas habituales y significados breves. Con buscador.</span></p></div>
+    <div class="card"><a class="title" href="quick-start.html"><span lang="en">Tabula quick start</span><span lang="es">Primeros pasos con Tabula</span></a>
+      <p style="margin:0"><span lang="en">Eight steps from installing the app to your first backup.</span><span lang="es">Ocho pasos desde instalar la aplicación hasta tu primera copia de seguridad.</span></p></div>
+  </div>
+
+  <h2><span lang="en">Also from this project</span><span lang="es">También de este proyecto</span></h2>
+  <ul>
+    <li><a href="../"><span lang="en">Tabula, the data-collection app</span><span lang="es">Tabula, la aplicación de registro de datos</span></a>: <span lang="en">frequency, duration, DTT, interval, task analysis, ABC data, graphs and printable summaries, stored only on your device.</span><span lang="es">frecuencia, duración, DTT, intervalos, análisis de tareas, registro ABC, gráficas y resúmenes imprimibles, guardados solo en tu dispositivo.</span></li>
+    <li><a href="../library/"><span lang="en">Tabula Kids</span><span lang="es">Tabula Kids</span></a>: <span lang="en">free learning games for young children, designed to work for autistic learners too.</span><span lang="es">juegos educativos gratuitos para niños pequeños, pensados también para alumnos autistas.</span></li>
+  </ul>
+  <div class="note"><span lang="en">These resources support training and daily work. They don't replace the direction of your supervising BCBA, or your agency's rules for handling client information.</span><span lang="es">Estos recursos sirven de apoyo a la formación y al trabajo diario. No sustituyen las indicaciones de tu BCBA supervisor ni las normas de tu centro sobre la información de los usuarios.</span></div>
+</main>
+<footer class="site"><span lang="en">Free and open source (MIT). Found a mistake or want a resource? <a href="https://github.com/Adryan011/tabula/issues/new/choose">Open an issue on GitHub</a>.</span><span lang="es">Gratuito y de código abierto (MIT). ¿Has visto un error o quieres un recurso? <a href="https://github.com/Adryan011/tabula/issues/new/choose">Abre una incidencia en GitHub</a>.</span></footer>
+<script>
+{
+const S=[['frequency','Frequency','Frecuencia'],['duration','Duration','Duración'],['latency','Latency','Latencia'],['dtt','Discrete trials (DTT)','Ensayos discretos (DTT)'],['interval','Interval and MTS','Intervalos y MTS'],['abc','ABC data','Registro ABC'],['chain','Task analysis','Análisis de tareas']];
+document.getElementById('sheetlist').innerHTML=S.map(([id,en,es])=>`<li><a href="sheets.html#${id}"><span lang="en">${en}</span><span lang="es">${es}</span></a> · <a href="pdf/en/${id}.pdf" lang="en">PDF</a><a href="pdf/es/${id}.pdf" lang="es">PDF</a></li>`).join('');
+for(const g of document.querySelectorAll('.stack-sheets .g'))g.innerHTML='<span></span>'.repeat(36);
+}
+</script>
+</body>
+</html>

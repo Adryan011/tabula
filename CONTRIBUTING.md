@@ -15,6 +15,10 @@ Thank you for helping. Tabula is built for people who work directly with learner
 - Keep it a **single `index.html`** with no build step, so anyone can open it.
 - Use standard ABA terminology, and keep the interface readable on a tablet in the middle of a session (large tap targets, clear labels).
 
+## Resources
+
+The free resources live in `resources/`. Each page carries its text twice, in elements marked `lang="en"` and `lang="es"`, and `resources/site.js` shows one language. After changing a data sheet in `resources/sheets.html`, rebuild its PDFs with `python3 resources/build_pdfs.py`. Every claim about ABA practice needs a source, cited at the foot of the page.
+
 ## Translations
 
 Every interface string goes through the `T()` function in `index.html`. The Spanish (Castilian) text lives in the `ES` object, keyed by the English string. Placeholders such as `{n}` are filled in at run time. To fix a translation, edit its value in `ES`. When you add a new string, add its Spanish version too.

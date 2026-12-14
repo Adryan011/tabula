@@ -4,7 +4,7 @@ The builder takes the top unfinished item in **Next up**, one per run. The resea
 
 ## Next up
 
-1. **Works fully offline (installable app).** Add a web app manifest and a service worker that cache the page and font, so Tabula opens with no internet. This matters in schools and homes with poor signal, and other ABA apps now treat offline use as standard. Installing it to the Home Screen also exempts it from Safari's 7-day deletion. Keep it inside the single-file approach where possible. A small `manifest.json`, `sw.js` and icon next to `index.html` are acceptable.
+1. **Works fully offline (installable app).** Add a web app manifest and a service worker that cache the page and font, so Tabula opens with no internet. This matters in schools and homes with poor signal, and other ABA apps now treat offline use as standard. Installing it to the Home Screen also exempts it from Safari's 7-day deletion. Keep it inside the single-file approach where possible. A small `manifest.json`, `sw.js` and icon next to `index.html` are acceptable. The service worker should also cache `resources/`, so the data sheets and calculator work offline. It must not take over `library/` (Tabula Kids), which has its own service worker.
 2. **Edit targets.** Change a target's name, operational definition, interval length or task-analysis steps without deleting it, which today loses its link to past data. Changing steps must not break the scoring of past sessions.
 3. **Edit a saved session.** Correct mistakes after a session: counts, trials, notes, ABC entries, setting and date.
 4. **Recent results on the session screen.** Show each target's last three session results (for example "60% · 70% · 80%") on its card during a session, so the RBT sees the trend without leaving the session. Other apps, such as CentralReach, do this. Display only, with no advice.
@@ -15,8 +15,18 @@ The builder takes the top unfinished item in **Next up**, one per run. The resea
 9. **Inter-observer agreement (IOA).** Enter a second observer's data for a session and calculate total count, exact count-per-interval or trial-by-trial IOA.
 10. **Reorder targets and learners.** Move the most-used targets to the top of the session screen.
 
+## Resources backlog
+
+Items for `resources/`. The researcher may move one into "Next up" when it is the most useful next step.
+
+- **Preference assessment data sheets:** paired stimulus, multiple stimulus without replacement (MSWO) and free operant, with how to calculate the rank of each item (RBT Test Content Outline task B.1).
+- **Permanent product data sheet** (task A.3).
+- **Procedural fidelity checklist for DTT:** supervisors check the steps of a teaching trial (task A.8). Research in 2026 links fidelity errors to slower learning (see the research log, 2026-12-07).
+- **Graphing guide:** how to draw a line graph by hand, with phase-change lines and labels (task A.4).
+
 ## Done
 
+- 2.2.0: Free resources: printable data sheets with PDFs, IOA calculator, measurement and operational definition guides, quick start, English–Spanish glossary
 - 2.1.0: Protect saved data from browser clean-up: backup reminder, persistent storage request, Home Screen advice for iPhone and iPad
 - 2.0.0: Task analysis, session history and printable summaries, goal and phase-change lines, Spanish interface
 - 1.1.0: Interval recording (partial, whole, momentary time sampling)

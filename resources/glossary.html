@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="English–Spanish ABA glossary · Tabula" data-title-es="Glosario ABA inglés–español · Tabula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English–Spanish ABA glossary · Tabula</title>
+<meta name="description" content="Free bilingual glossary of applied behavior analysis terms for RBTs: English, Spanish (Spain) and common variants, with short meanings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.search{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:1}
+.search input{width:100%}
+td b{display:block}
+td .var{font-size:13px;color:var(--mute)}
+.count{font-size:14px;color:var(--mute)}
+</style>
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="top"><div><a class="home" href="./">Tabula</a><span class="crumb"><span lang="en">Resources · Glossary</span><span lang="es">Recursos · Glosario</span></span><button class="langbtn" id="langBtn">Español</button></div></header>
+<main>
+  <h1><span lang="en">English–Spanish ABA glossary</span><span lang="es">Glosario ABA inglés–español</span></h1>
+  <p class="lead"><span lang="en">The terms RBTs use every day, with the Spanish used in Spain and common variants, including those heard in Latin America. Useful for bilingual sessions, parent training and reading Spanish-language materials.</span><span lang="es">Los términos que un RBT usa a diario, con el español de España y variantes habituales, incluidas las que se oyen en Latinoamérica. Útil en sesiones bilingües, en la formación de familias y para leer materiales en español.</span></p>
+  <div class="search"><label><span lang="en">Search in English or Spanish</span><span lang="es">Busca en inglés o en español</span><input id="q" type="search" autocomplete="off"></label><div class="count" id="count"></div></div>
+  <div class="scroll"><table class="stack" id="tbl">
+    <thead><tr><th>English</th><th>Español</th><th><span lang="en">Meaning</span><span lang="es">Significado</span></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <h2><span lang="en">About these translations</span><span lang="es">Sobre estas traducciones</span></h2>
+  <p><span lang="en">Spanish-language behavior analysis does not have one fixed vocabulary, and usage differs between Spain and Latin America. Following the approach of Virués-Ortega and colleagues (2015), this glossary keeps <i>conducta</i> for behavior, keeps English acronyms such as DTT, IOA and RBT where reports and the BACB use them, and lists the common alternatives beneath each term. When writing for a family, use the words they use.</span><span lang="es">El análisis de conducta en español no tiene un vocabulario único, y el uso varía entre España y Latinoamérica. Siguiendo el enfoque de Virués-Ortega y colaboradores (2015), este glosario usa <i>conducta</i> para behavior, mantiene siglas inglesas como DTT, IOA y RBT cuando los informes y la BACB las usan, y recoge debajo de cada término las alternativas habituales. Cuando escribas para una familia, usa las palabras que usa ella.</span></p>
+  <p class="muted"><span lang="en">Sources: Virués-Ortega, J., Martin, N., Schnerch, G., Miguel García, J. Á., &amp; Mellichamp, F. (2015). A general methodology for the translation of behavioral terms into vernacular languages. <i>The Behavior Analyst, 38</i>(1), 127–135, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4883497/">open access</a>. Cooper, J. O., Heron, T. E., &amp; Heward, W. L. (2020). <i>Applied Behavior Analysis</i> (3rd ed.). BACB, <a href="https://www.bacb.com/wp-content/rbt-outline-3rdEd/">RBT Test Content Outline (3rd ed.)</a>. Meanings are short summaries written for this glossary. Corrections are welcome on GitHub.</span><span lang="es">Fuentes: Virués-Ortega, J., Martin, N., Schnerch, G., Miguel García, J. Á. y Mellichamp, F. (2015). A general methodology for the translation of behavioral terms into vernacular languages. <i>The Behavior Analyst, 38</i>(1), 127–135, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4883497/">acceso abierto</a>. Cooper, J. O., Heron, T. E. y Heward, W. L. (2020). <i>Applied Behavior Analysis</i> (3.ª ed.). BACB, <a href="https://www.bacb.com/wp-content/rbt-outline-3rdEd/">RBT Test Content Outline (3.ª ed.)</a>. Los significados son resúmenes breves escritos para este glosario. Las correcciones son bienvenidas en GitHub.</span></p>
+</main>
+<footer class="site"><span lang="en">Part of <a href="../">Tabula</a>, free and open source (MIT). <a href="./">All resources</a></span><span lang="es">Parte de <a href="../">Tabula</a>, gratuito y de código abierto (MIT). <a href="./">Todos los recursos</a></span></footer>
+<script>
+{
+// [English, Spanish (Spain), variants, meaning EN, meaning ES]
+const G=[
+['Applied behavior analysis (ABA)','Análisis aplicado de la conducta (ABA)','análisis conductual aplicado; AAC','The science of applying principles of learning to improve socially important behavior.','La ciencia que aplica los principios del aprendizaje para mejorar conductas socialmente importantes.'],
+['Behavior','Conducta','comportamiento','Anything a person does that can be observed and measured.','Todo lo que una persona hace y que se puede observar y medir.'],
+['Operational definition','Definición operativa','definición operacional','A description of a behavior in observable, measurable terms, so anyone records it the same way.','Descripción de una conducta en términos observables y medibles, para que cualquiera la registre igual.'],
+['Antecedent','Antecedente','','What happens just before a behavior.','Lo que ocurre justo antes de una conducta.'],
+['Consequence','Consecuencia','','What happens just after a behavior.','Lo que ocurre justo después de una conducta.'],
+['ABC data','Registro ABC','registro antecedente-conducta-consecuencia','A record of the antecedent, behavior and consequence of each episode.','Registro del antecedente, la conducta y la consecuencia de cada episodio.'],
+['Function (of behavior)','Función (de la conducta)','','What the behavior gets or avoids for the person, such as attention, items, escape or sensory input.','Lo que la conducta consigue o evita a la persona: atención, objetos, escape o estimulación sensorial.'],
+['Functional behavior assessment (FBA)','Evaluación funcional de la conducta','evaluación conductual funcional','A process for identifying why a behavior happens.','Proceso para identificar por qué ocurre una conducta.'],
+['Functional analysis','Análisis funcional','','Testing the possible functions of a behavior by arranging conditions and measuring the results.','Poner a prueba las posibles funciones de una conducta organizando condiciones y midiendo los resultados.'],
+['Behavior intervention plan (BIP)','Plan de intervención conductual','plan de apoyo conductual','The written plan for reducing problem behavior and teaching replacement behavior.','El plan escrito para reducir la conducta problema y enseñar conductas de reemplazo.'],
+['Reinforcement','Refuerzo','reforzamiento','A consequence that makes a behavior more likely in the future.','Consecuencia que hace más probable una conducta en el futuro.'],
+['Reinforcer','Reforzador','','An item, activity or event that, delivered after a behavior, makes it more likely.','Objeto, actividad o evento que, presentado tras una conducta, la hace más probable.'],
+['Positive reinforcement','Refuerzo positivo','reforzamiento positivo','Adding something after a behavior, which makes the behavior more likely.','Añadir algo tras una conducta, lo que la hace más probable.'],
+['Negative reinforcement','Refuerzo negativo','reforzamiento negativo','Removing something after a behavior, which makes the behavior more likely.','Retirar algo tras una conducta, lo que la hace más probable.'],
+['Conditioned reinforcer','Reforzador condicionado','reforzador secundario','Something that works as a reinforcer because it has been paired with other reinforcers, such as praise or tokens.','Algo que funciona como reforzador por haberse emparejado con otros reforzadores, como los elogios o las fichas.'],
+['Schedule of reinforcement','Programa de refuerzo','esquema de reforzamiento','The rule for which responses, or after how much time, reinforcement is delivered.','La regla que indica qué respuestas, o tras cuánto tiempo, se refuerzan.'],
+['Token economy','Economía de fichas','','A system in which tokens earned for behavior are exchanged for reinforcers.','Sistema en el que las fichas ganadas por una conducta se cambian por reforzadores.'],
+['Punishment','Castigo','','A consequence that makes a behavior less likely in the future.','Consecuencia que hace menos probable una conducta en el futuro.'],
+['Extinction','Extinción','','No longer delivering the reinforcement that maintained a behavior.','Dejar de dar el refuerzo que mantenía una conducta.'],
+['Extinction burst','Estallido de extinción','explosión de extinción','A temporary increase in a behavior when extinction begins.','Aumento temporal de una conducta al empezar la extinción.'],
+['Response cost','Coste de respuesta','costo de respuesta','Losing a set amount of a reinforcer, such as tokens, after a behavior.','Pérdida de una cantidad de reforzador, como fichas, tras una conducta.'],
+['Time-out','Tiempo fuera','tiempo fuera de refuerzo','Brief loss of access to reinforcement after a behavior.','Pérdida breve del acceso al refuerzo tras una conducta.'],
+['Differential reinforcement of alternative behavior (DRA)','Refuerzo diferencial de conductas alternativas (RDA)','reforzamiento diferencial de conductas alternativas','Reinforcing a chosen alternative behavior while withholding reinforcement for the problem behavior.','Reforzar una conducta alternativa elegida y no reforzar la conducta problema.'],
+['Differential reinforcement of other behavior (DRO)','Refuerzo diferencial de otras conductas (RDO)','','Reinforcing the absence of the problem behavior for a set time.','Reforzar la ausencia de la conducta problema durante un tiempo fijado.'],
+['Differential reinforcement of incompatible behavior (DRI)','Refuerzo diferencial de conductas incompatibles (RDI)','','Reinforcing a behavior that cannot happen at the same time as the problem behavior.','Reforzar una conducta que no puede ocurrir a la vez que la conducta problema.'],
+['Differential reinforcement of low rates (DRL)','Refuerzo diferencial de tasas bajas (RDB)','','Reinforcing a behavior only when it occurs at or below a set rate.','Reforzar una conducta solo cuando ocurre con una tasa igual o inferior a la fijada.'],
+['Functional communication training (FCT)','Entrenamiento en comunicación funcional (ECF)','enseñanza de comunicación funcional','Teaching a communication response that gets the same result as the problem behavior.','Enseñar una respuesta comunicativa que consigue lo mismo que la conducta problema.'],
+['Noncontingent reinforcement (NCR)','Refuerzo no contingente (RNC)','','Delivering a reinforcer on a time schedule, regardless of behavior.','Dar un reforzador según un horario, independientemente de la conducta.'],
+['High-probability request sequence','Secuencia de peticiones de alta probabilidad','','Giving a few easy requests the learner usually follows before a harder one.','Hacer varias peticiones fáciles que el alumno suele seguir antes de una más difícil.'],
+['Replacement behavior','Conducta de reemplazo','conducta alternativa; conducta sustitutiva','An appropriate behavior taught to serve the same function as a problem behavior.','Conducta adecuada que se enseña para cumplir la misma función que una conducta problema.'],
+['Discriminative stimulus (SD)','Estímulo discriminativo (Ed)','ED','A cue in whose presence a behavior has been reinforced, such as an instruction.','Señal ante la cual una conducta ha sido reforzada, como una instrucción.'],
+['Motivating operation (MO)','Operación motivadora (OM)','','Something that changes how valuable a reinforcer is at the moment, such as hunger or having just played.','Algo que cambia el valor de un reforzador en ese momento, como el hambre o acabar de jugar.'],
+['Stimulus control','Control de estímulos','control estimular','When a behavior reliably happens in the presence of a particular stimulus and not in its absence.','Cuando una conducta ocurre de forma fiable ante un estímulo concreto y no en su ausencia.'],
+['Prompt','Ayuda','instigador; apoyo; clave','Extra help that makes a correct response more likely.','Apoyo adicional que hace más probable una respuesta correcta.'],
+['Prompt fading','Desvanecimiento de ayudas','desvanecimiento de apoyos','Gradually reducing prompts until the learner responds independently.','Reducir poco a poco las ayudas hasta que el alumno responde solo.'],
+['Least-to-most prompting','Ayudas de menor a mayor','jerarquía ascendente de ayudas','Starting with the least help and adding more only if needed.','Empezar con la mínima ayuda y aumentarla solo si hace falta.'],
+['Most-to-least prompting','Ayudas de mayor a menor','jerarquía descendente de ayudas','Starting with full help and reducing it over time.','Empezar con la ayuda completa y reducirla con el tiempo.'],
+['Time delay','Demora de la ayuda','retraso temporal','Waiting a set number of seconds before giving a prompt, so the learner can respond first.','Esperar unos segundos fijados antes de dar la ayuda, para que el alumno pueda responder antes.'],
+['Errorless learning','Aprendizaje sin errores','','Teaching with prompts arranged so the learner makes few or no errors.','Enseñar con ayudas organizadas para que el alumno cometa pocos o ningún error.'],
+['Gestural / verbal / model / physical prompt','Ayuda gestual / verbal / de modelado / física','','Types of prompt: pointing, words, showing the response, or physical guidance.','Tipos de ayuda: señalar, palabras, mostrar la respuesta o guía física.'],
+['Discrete trial teaching (DTT)','Enseñanza por ensayos discretos (DTT)','ensayos discretos; ensayo discreto','Structured teaching in short trials: instruction, response, consequence and a short pause.','Enseñanza estructurada en ensayos breves: instrucción, respuesta, consecuencia y una pausa corta.'],
+['Natural environment teaching (NET)','Enseñanza en entorno natural','enseñanza en el entorno natural','Teaching within everyday activities and play, using the learner\'s interests.','Enseñar dentro de actividades cotidianas y del juego, usando los intereses del alumno.'],
+['Incidental teaching','Enseñanza incidental','','Teaching in moments the learner starts, such as when they reach for an item.','Enseñar en momentos que inicia el alumno, como cuando intenta coger un objeto.'],
+['Discrimination training','Entrenamiento en discriminación','','Teaching a learner to respond differently to different stimuli.','Enseñar al alumno a responder de forma distinta ante estímulos distintos.'],
+['Task analysis','Análisis de tareas','análisis de tarea','Breaking a skill into a sequence of small, teachable steps.','Dividir una habilidad en una secuencia de pasos pequeños que se pueden enseñar.'],
+['Chaining (forward, backward, total task)','Encadenamiento (hacia delante, hacia atrás, de tarea completa)','encadenamiento progresivo / regresivo','Teaching the steps of a task analysis in order, from the first step, from the last step, or all at once.','Enseñar los pasos de un análisis de tareas en orden, desde el primero, desde el último o todos a la vez.'],
+['Shaping','Moldeamiento','moldeado','Reinforcing closer and closer approximations of a target behavior.','Reforzar aproximaciones cada vez más cercanas a la conducta objetivo.'],
+['Generalization','Generalización','','A skill showing up across settings, people and materials that were not part of teaching.','Que una habilidad aparezca en entornos, personas y materiales que no formaron parte de la enseñanza.'],
+['Maintenance','Mantenimiento','','A skill continuing after teaching has ended.','Que una habilidad se conserve después de terminar la enseñanza.'],
+['Mastery criterion','Criterio de dominio','criterio de adquisición','The performance level that shows a skill is learned, such as 80% across 3 sessions.','El nivel de ejecución que indica que una habilidad está aprendida, por ejemplo 80% en 3 sesiones.'],
+['Mand','Mando','petición','A request: asking for something the learner wants.','Una petición: pedir algo que el alumno quiere.'],
+['Tact','Tacto','denominación','Naming or describing something the learner sees, hears or otherwise senses.','Nombrar o describir algo que el alumno ve, oye o percibe.'],
+['Echoic','Ecoica','conducta ecoica','Repeating what someone else says.','Repetir lo que dice otra persona.'],
+['Intraverbal','Intraverbal','','Answering or continuing what someone says, such as answering a question.','Responder o continuar lo que dice otra persona, como contestar una pregunta.'],
+['Preference assessment','Evaluación de preferencias','','A structured way to find out which items or activities a learner prefers.','Forma estructurada de averiguar qué objetos o actividades prefiere un alumno.'],
+['Baseline','Línea base','línea de base','Data collected before an intervention starts, for comparison.','Datos recogidos antes de empezar una intervención, para comparar.'],
+['Frequency / rate','Frecuencia / tasa','','How many times a behavior happens; rate divides that by the observation time.','Cuántas veces ocurre una conducta; la tasa lo divide entre el tiempo de observación.'],
+['Duration','Duración','','How long a behavior lasts.','Cuánto dura una conducta.'],
+['Latency','Latencia','','Time from an instruction or cue to the start of the response.','Tiempo desde una instrucción o señal hasta que empieza la respuesta.'],
+['Interresponse time (IRT)','Tiempo entre respuestas (IRT)','tiempo interrespuesta','Time between the end of one response and the start of the next.','Tiempo entre el final de una respuesta y el inicio de la siguiente.'],
+['Partial interval recording','Registro de intervalo parcial','','Scoring an interval if the behavior happened at any time in it. Tends to overestimate.','Marcar un intervalo si la conducta ocurrió en algún momento. Tiende a sobrestimar.'],
+['Whole interval recording','Registro de intervalo completo','intervalo total','Scoring an interval only if the behavior lasted all of it. Tends to underestimate.','Marcar un intervalo solo si la conducta duró todo el intervalo. Tiende a subestimar.'],
+['Momentary time sampling (MTS)','Muestreo momentáneo de tiempo','muestreo de tiempo momentáneo','Scoring whether the behavior is happening at the moment each interval ends.','Marcar si la conducta está ocurriendo en el instante en que termina cada intervalo.'],
+['Permanent product','Producto permanente','','Measuring the lasting result of a behavior, such as completed worksheets.','Medir el resultado duradero de una conducta, como fichas de trabajo terminadas.'],
+['Interobserver agreement (IOA)','Acuerdo entre observadores (IOA)','fiabilidad entre observadores; confiabilidad','How closely two independent observers\' records match.','Cuánto coinciden los registros de dos observadores independientes.'],
+['Procedural fidelity','Fidelidad del procedimiento','integridad del tratamiento','How closely an intervention is carried out as written.','Hasta qué punto una intervención se aplica tal como está escrita.'],
+['Level / trend / variability','Nivel / tendencia / variabilidad','','What to look at in graphed data: how high, which direction, and how much the points vary.','Lo que se mira en una gráfica: a qué altura, en qué dirección y cuánto varían los puntos.'],
+['Data path','Trayectoria de datos','línea de datos; sendero de datos','The line connecting data points on a graph.','La línea que une los puntos de datos en una gráfica.'],
+['Phase change line','Línea de cambio de fase','','A vertical line on a graph marking where the intervention changed.','Línea vertical en una gráfica que marca dónde cambió la intervención.'],
+['Registered Behavior Technician (RBT)','Técnico de conducta registrado (RBT)','técnico conductual registrado','A paraprofessional certified by the BACB who delivers ABA services under supervision.','Paraprofesional certificado por la BACB que presta servicios ABA bajo supervisión.'],
+['Board Certified Behavior Analyst (BCBA)','Analista de conducta certificado (BCBA)','','A behavior analyst certified by the BACB who designs programs and supervises RBTs.','Analista de conducta certificado por la BACB que diseña los programas y supervisa a los RBT.'],
+];
+const rows=document.getElementById('rows'),q=document.getElementById('q'),count=document.getElementById('count');
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function render(){
+  const es=window.tabulaLang&&tabulaLang()==='es',term=norm(q.value.trim());
+  const list=G.filter(g=>!term||norm(g.join(' ')).includes(term)).sort((a,b)=>(es?a[1]:a[0]).localeCompare(es?b[1]:b[0],es?'es':'en'));
+  rows.innerHTML=list.map(g=>`<tr><td data-l="English"><b>${esc(g[0])}</b></td><td data-l="Español"><b>${esc(g[1])}</b>${g[2]?`<span class="var">${es?'También':'Also'}: ${esc(g[2])}</span>`:''}</td><td data-l="${es?'Significado':'Meaning'}">${esc(es?g[4]:g[3])}</td></tr>`).join('');
+  count.textContent=es?`${list.length} de ${G.length} términos`:`${list.length} of ${G.length} terms`;
+}
+q.addEventListener('input',render);
+document.addEventListener('tabula:lang',render);
+render();
+}
+</script>
+</body>
+</html>

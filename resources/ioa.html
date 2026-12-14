@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-title-en="IOA calculator · Tabula" data-title-es="Calculadora de acuerdo entre observadores (IOA) · Tabula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOA calculator · Tabula</title>
+<meta name="description" content="Free interobserver agreement (IOA) calculator for ABA: total count, mean and exact count-per-interval, trial-by-trial, total duration, mean duration-per-occurrence, interval-by-interval, scored and unscored interval.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.calc{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:760px){.calc{grid-template-columns:minmax(0,1fr)}}
+.methods{display:flex;flex-wrap:wrap;gap:6px}
+.methods button{min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);cursor:pointer;font-size:15px}
+.methods button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:700}
+.group{font-size:13px;color:var(--mute);margin:12px 0 4px}
+.result{font-size:clamp(44px,8vw,68px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.result.small{font-size:28px}
+.formula{font-family:inherit;background:var(--soft);border-radius:10px;padding:10px 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.err{color:var(--coral);font-weight:700}
+.items{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.items span{min-width:34px;padding:2px 4px;text-align:center;border-radius:6px;background:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.items span.dis{background:var(--coral);color:#fff}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:420px){.three{grid-template-columns:minmax(0,1fr)}}
+.three div{background:var(--soft);border-radius:10px;padding:10px}
+</style>
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="top"><div><a class="home" href="./">Tabula</a><span class="crumb"><span lang="en">Resources · IOA calculator</span><span lang="es">Recursos · Calculadora de IOA</span></span><button class="langbtn" id="langBtn">Español</button></div></header>
+<main>
+  <h1><span lang="en">Interobserver agreement (IOA) calculator</span><span lang="es">Calculadora de acuerdo entre observadores (IOA)</span></h1>
+  <p class="lead"><span lang="en">Two people record the same session on their own. Enter both records to see how closely they agree, with the formula shown step by step.</span><span lang="es">Dos personas registran la misma sesión por separado. Introduce ambos registros para ver cuánto coinciden, con la fórmula paso a paso.</span></p>
+
+  <div class="calc">
+    <section class="sheet">
+      <div id="methods"></div>
+      <form id="form" style="margin-top:16px" autocomplete="off"></form>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn small" id="exampleBtn"><span lang="en">Fill in an example</span><span lang="es">Rellenar un ejemplo</span></button><button type="button" class="btn small" id="clearBtn"><span lang="en">Clear</span><span lang="es">Borrar</span></button></div>
+    </section>
+    <section class="sheet" aria-live="polite" id="out"></section>
+  </div>
+
+  <h2><span lang="en">Which method should I use?</span><span lang="es">¿Qué método uso?</span></h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th><span lang="en">How you recorded</span><span lang="es">Cómo registraste</span></th><th><span lang="en">Methods</span><span lang="es">Métodos</span></th><th><span lang="en">Notes</span><span lang="es">Notas</span></th></tr></thead>
+    <tbody>
+      <tr><td data-l="·"><span lang="en">Frequency count for the whole session</span><span lang="es">Frecuencia en toda la sesión</span></td><td><span lang="en">Total count</span><span lang="es">Conteo total</span></td><td><span lang="en">Quick, but two observers can reach the same total while counting different responses.</span><span lang="es">Rápido, pero dos observadores pueden llegar al mismo total contando respuestas distintas.</span></td></tr>
+      <tr><td data-l="·"><span lang="en">Frequency counted in short blocks</span><span lang="es">Frecuencia contada en bloques cortos</span></td><td><span lang="en">Mean count-per-interval, exact count-per-interval</span><span lang="es">Conteo medio por intervalo, conteo exacto por intervalo</span></td><td><span lang="en">Exact count-per-interval is the strictest.</span><span lang="es">El conteo exacto por intervalo es el más estricto.</span></td></tr>
+      <tr><td data-l="·"><span lang="en">Discrete trials</span><span lang="es">Ensayos discretos</span></td><td><span lang="en">Trial-by-trial</span><span lang="es">Ensayo a ensayo</span></td><td><span lang="en">Compare each trial's result, for example correct or incorrect.</span><span lang="es">Compara el resultado de cada ensayo, por ejemplo correcto o incorrecto.</span></td></tr>
+      <tr><td data-l="·"><span lang="en">Duration</span><span lang="es">Duración</span></td><td><span lang="en">Total duration, mean duration-per-occurrence</span><span lang="es">Duración total, duración media por ocurrencia</span></td><td><span lang="en">Mean duration-per-occurrence needs both observers to record the same episodes.</span><span lang="es">La duración media por ocurrencia necesita que ambos registren los mismos episodios.</span></td></tr>
+      <tr><td data-l="·"><span lang="en">Partial or whole interval, momentary time sampling</span><span lang="es">Intervalo parcial o completo, muestreo momentáneo</span></td><td><span lang="en">Interval-by-interval, scored-interval, unscored-interval</span><span lang="es">Intervalo a intervalo, intervalos con ocurrencia, intervalos sin ocurrencia</span></td><td><span lang="en">Use scored-interval when the behavior is rare and unscored-interval when it is very frequent: interval-by-interval looks too good in both cases.</span><span lang="es">Usa intervalos con ocurrencia si la conducta es poco frecuente, e intervalos sin ocurrencia si es muy frecuente: en esos casos el intervalo a intervalo da un acuerdo que parece mejor de lo que es.</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2><span lang="en">How good is good enough?</span><span lang="es">¿Qué acuerdo es suficiente?</span></h2>
+  <p><span lang="en">Behavior analysis texts commonly treat 80% agreement as the minimum and 90% or higher as preferable, with IOA collected in at least 20% of sessions, and more for new or difficult measures. Your supervising BCBA sets the standard for your program. Low agreement usually points to a definition that needs work or observers who need more practice, so tell your supervisor.</span><span lang="es">Los manuales de análisis de conducta suelen considerar el 80% de acuerdo como mínimo y el 90% o más como preferible, con IOA en al menos el 20% de las sesiones, y más para medidas nuevas o difíciles. Tu BCBA supervisor fija el criterio de tu programa. Un acuerdo bajo suele indicar que la definición debe mejorarse o que los observadores necesitan más práctica, así que coméntalo con tu supervisor.</span></p>
+  <p class="muted"><span lang="en">Sources: Cooper, J. O., Heron, T. E., &amp; Heward, W. L. (2020). <i>Applied Behavior Analysis</i> (3rd ed.), chapter 5. Reed, D. D., &amp; Azulay, R. L. (2011). A Microsoft Excel® 2010 based tool for calculating interobserver agreement. <i>Behavior Analysis in Practice, 4</i>(2), 45–52, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3357100/">open access</a>. BACB RBT Test Content Outline (3rd ed.), task A.8.</span><span lang="es">Fuentes: Cooper, J. O., Heron, T. E. y Heward, W. L. (2020). <i>Applied Behavior Analysis</i> (3.ª ed.), capítulo 5. Reed, D. D. y Azulay, R. L. (2011). A Microsoft Excel® 2010 based tool for calculating interobserver agreement. <i>Behavior Analysis in Practice, 4</i>(2), 45–52, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3357100/">acceso abierto</a>. BACB, RBT Test Content Outline (3.ª ed.), tarea A.8.</span></p>
+</main>
+<footer class="site"><span lang="en">Part of <a href="../">Tabula</a>, free and open source (MIT). Everything is calculated on this page; nothing is sent anywhere. <a href="./">All resources</a></span><span lang="es">Parte de <a href="../">Tabula</a>, gratuito y de código abierto (MIT). Todo se calcula en esta página; no se envía nada. <a href="./">Todos los recursos</a></span></footer>
+
+<script>
+/* ---------- The formulas (pure functions, checked by tests/run_tests.py) ---------- */
+window.IOA=(function(){
+  const ratio=(a,b)=>a===0&&b===0?1:Math.min(a,b)/Math.max(a,b);
+  const pct=x=>Math.round(x*1000)/10;
+  const same=(a,b)=>{if(a.length!==b.length||!a.length)throw new Error('length')};
+  return {
+    totalCount:(a,b)=>pct(ratio(a,b)),
+    totalDuration:(a,b)=>pct(ratio(a,b)),
+    meanCountPerInterval:(A,B)=>{same(A,B);return pct(A.reduce((s,a,i)=>s+ratio(a,B[i]),0)/A.length)},
+    exactCountPerInterval:(A,B)=>{same(A,B);return pct(A.filter((a,i)=>a===B[i]).length/A.length)},
+    meanDurationPerOccurrence:(A,B)=>{same(A,B);return pct(A.reduce((s,a,i)=>s+ratio(a,B[i]),0)/A.length)},
+    trialByTrial:(A,B)=>{same(A,B);return pct(A.filter((a,i)=>a===B[i]).length/A.length)},
+    intervalByInterval:(A,B)=>{same(A,B);return pct(A.filter((a,i)=>a===B[i]).length/A.length)},
+    scoredInterval:(A,B)=>{same(A,B);const d=A.filter((a,i)=>a||B[i]).length;return d?pct(A.filter((a,i)=>a&&B[i]).length/d):null},
+    unscoredInterval:(A,B)=>{same(A,B);const d=A.filter((a,i)=>!a||!B[i]).length;return d?pct(A.filter((a,i)=>!a&&!B[i]).length/d):null},
+    ratio,
+  };
+})();
+
+/* ---------- Parsing what people type ---------- */
+const tokens=s=>String(s||'').trim().split(/[\s,;]+/).filter(Boolean);
+function parseNumbers(s){return tokens(s).map(t=>{const n=Number(t.replace(',','.'));if(!isFinite(n)||n<0)throw new Error('num:'+t);return n})}
+function parseSeconds(t){const p=String(t).split(':').map(Number);if(p.some(x=>!isFinite(x)||x<0))throw new Error('num:'+t);return p.reduce((s,x)=>s*60+x,0)}
+function parseTimes(s){return tokens(s).map(parseSeconds)}
+const YES=['+','1','y','yes','s','si','sí','x','o+'],NO=['-','−','0','n','no','o','.'];
+function parseMarks(s){
+  let t=tokens(s);
+  if(t.length===1&&/^[+\-−.xo01]+$/i.test(t[0])&&t[0].length>1)t=[...t[0]];
+  return t.map(x=>{x=x.toLowerCase();if(YES.includes(x))return true;if(NO.includes(x))return false;throw new Error('mark:'+x)});
+}
+function parseTrials(s){
+  let t=tokens(s);
+  if(t.length===1&&/^[+\-−]+$/.test(t[0])&&t[0].length>1)t=[...t[0]];
+  return t.map(x=>x.replace('−','-').toUpperCase());
+}
+
+/* ---------- The page ---------- */
+const L=(en,es)=>window.tabulaLang&&tabulaLang()==='es'?es:en;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN=n=>Number.isInteger(n)?String(n):String(Math.round(n*100)/100);
+const fmtT=s=>{s=Math.round(s);const m=Math.floor(s/60),x=s%60;return m?m+':'+String(x).padStart(2,'0'):String(x)+' s'};
+const METHODS=[
+ {g:['Event recording','Registro de eventos'],id:'total',n:['Total count','Conteo total'],kind:'two',
+  inA:['Observer 1 total count','Total del observador 1'],ex:['12','10'],
+  help:['The smaller count divided by the larger count.','El conteo menor dividido entre el mayor.']},
+ {id:'meancpi',n:['Mean count-per-interval','Conteo medio por intervalo'],kind:'lists',parse:'num',
+  ex:['2 0 1 3 0 1','2 0 2 3 0 1'],
+  help:['For each interval, the smaller count divided by the larger (two zeros count as 100%). Then the mean of those.','En cada intervalo, el conteo menor dividido entre el mayor (dos ceros cuentan como 100%). Después, la media.'],
+  place:['Counts per interval, e.g. 2 0 1 3','Conteos por intervalo, p. ej. 2 0 1 3']},
+ {id:'exactcpi',n:['Exact count-per-interval','Conteo exacto por intervalo'],kind:'lists',parse:'num',
+  ex:['2 0 1 3 0 1','2 0 2 3 0 1'],
+  help:['The share of intervals where both observers recorded exactly the same count.','El porcentaje de intervalos en que ambos observadores registraron exactamente el mismo número.'],
+  place:['Counts per interval, e.g. 2 0 1 3','Conteos por intervalo, p. ej. 2 0 1 3']},
+ {g:['Trials','Ensayos'],id:'trial',n:['Trial-by-trial','Ensayo a ensayo'],kind:'lists',parse:'trial',
+  ex:['+ + - + V + - +','+ + - + + + - +'],
+  help:['The share of trials where both observers recorded the same result.','El porcentaje de ensayos en que ambos observadores registraron el mismo resultado.'],
+  place:['One result per trial, e.g. + + - + or ++-+','Un resultado por ensayo, p. ej. + + - + o ++-+']},
+ {g:['Timing','Tiempo'],id:'totaldur',n:['Total duration','Duración total'],kind:'two',parse:'time',
+  ex:['5:30','6:00'],
+  help:['The shorter total duration divided by the longer one.','La duración total menor dividida entre la mayor.'],
+  place:['Seconds or minutes:seconds, e.g. 330 or 5:30','Segundos o minutos:segundos, p. ej. 330 o 5:30']},
+ {id:'meandur',n:['Mean duration-per-occurrence','Duración media por ocurrencia'],kind:'lists',parse:'time',
+  ex:['0:40 1:10 0:25','0:45 1:00 0:25'],
+  help:['For each episode, the shorter duration divided by the longer. Then the mean of those.','En cada episodio, la duración menor dividida entre la mayor. Después, la media.'],
+  place:['One duration per episode, e.g. 0:40 1:10 25','Una duración por episodio, p. ej. 0:40 1:10 25']},
+ {g:['Intervals and time sampling','Intervalos y muestreo'],id:'interval',n:['Interval-by-interval, scored and unscored','Intervalo a intervalo, con y sin ocurrencia'],kind:'lists',parse:'mark',
+  ex:['+ - - + - - - + - -','+ - - - - - - + - +'],
+  help:['Interval-by-interval: share of all intervals that match. Scored-interval: of the intervals where at least one observer scored the behavior, the share where both did. Unscored-interval: of the intervals where at least one observer did not score it, the share where neither did.','Intervalo a intervalo: porcentaje de todos los intervalos que coinciden. Con ocurrencia: de los intervalos en que al menos un observador marcó la conducta, porcentaje en que ambos la marcaron. Sin ocurrencia: de los intervalos en que al menos uno no la marcó, porcentaje en que ninguno la marcó.'],
+  place:['+ or − per interval, e.g. + - - + or +--+','+ o − por intervalo, p. ej. + - - + o +--+']},
+];
+let cur='total';
+function renderMethods(){
+  const groups=[];for(const m of METHODS){if(m.g)groups.push({g:m.g,ms:[]});groups[groups.length-1].ms.push(m)}
+  document.getElementById('methods').innerHTML=groups.map(G=>`<div class="group">${L(...G.g)}</div><div class="methods">${G.ms.map(m=>`<button type="button" aria-pressed="${m.id===cur}" data-m="${m.id}">${L(...m.n)}</button>`).join('')}</div>`).join('');
+}
+function renderForm(keep){
+  const m=METHODS.find(x=>x.id===cur),f=document.getElementById('form');
+  const old=keep?[f.a?.value,f.b?.value]:['',''];
+  const input=(n,lab)=>m.kind==='two'
+    ?`<label>${lab}<input name="${n}" inputmode="${m.parse==='time'?'text':'decimal'}" placeholder="${esc(m.place?L(...m.place):'0')}"></label>`
+    :`<label>${lab}<textarea name="${n}" rows="2" placeholder="${esc(L(...m.place))}"></textarea></label>`;
+  f.innerHTML=`<p class="muted" style="margin-top:0">${L(...m.help)}</p><div style="display:grid;gap:10px">${input('a',L('Observer 1','Observador 1'))}${input('b',L('Observer 2','Observador 2'))}</div>`;
+  f.a.value=old[0]||'';f.b.value=old[1]||'';
+}
+function compute(){
+  const m=METHODS.find(x=>x.id===cur),f=document.getElementById('form'),out=document.getElementById('out');
+  const a=f.a.value,b=f.b.value;
+  if(!a.trim()||!b.trim()){out.innerHTML=`<p class="muted">${L('Enter both observers\' records to see the agreement.','Introduce los registros de ambos observadores para ver el acuerdo.')}</p>`;return}
+  try{
+    let html='';
+    if(m.kind==='two'){
+      const pa=m.parse==='time'?parseSeconds(a.trim()):parseNumbers(a)[0],pb=m.parse==='time'?parseSeconds(b.trim()):parseNumbers(b)[0];
+      if(pa==null||pb==null)throw new Error('num');
+      const r=m.id==='total'?IOA.totalCount(pa,pb):IOA.totalDuration(pa,pb);
+      const show=m.parse==='time'?fmtT:fmtN;
+      html=`<div class="result">${r}%</div><p class="formula">${pa===0&&pb===0?L('Both are 0, so the observers agree: 100%.','Ambos son 0, así que los observadores coinciden: 100%.'):`${show(Math.min(pa,pb))} ÷ ${show(Math.max(pa,pb))} × 100 = ${r}%`}</p>`;
+    }else{
+      const P={num:parseNumbers,time:parseTimes,trial:parseTrials,mark:parseMarks}[m.parse];
+      const A=P(a),B=P(b);
+      if(A.length!==B.length){out.innerHTML=`<p class="err">${L(`The two records have different lengths (${A.length} and ${B.length}). Each needs one entry per ${m.parse==='trial'?'trial':m.parse==='time'?'episode':'interval'}.`,`Los dos registros tienen distinta longitud (${A.length} y ${B.length}). Cada uno necesita una entrada por ${m.parse==='trial'?'ensayo':m.parse==='time'?'episodio':'intervalo'}.`)}</p>`;return}
+      const n=A.length;
+      if(m.id==='interval'){
+        const ibi=IOA.intervalByInterval(A,B),sc=IOA.scoredInterval(A,B),un=IOA.unscoredInterval(A,B);
+        const agree=A.filter((x,i)=>x===B[i]).length,both=A.filter((x,i)=>x&&B[i]).length,either=A.filter((x,i)=>x||B[i]).length,none=A.filter((x,i)=>!x&&!B[i]).length,eitherNo=A.filter((x,i)=>!x||!B[i]).length;
+        const cell=(t,v,fm)=>`<div><div class="muted">${t}</div><div class="result small">${v==null?'—':v+'%'}</div><div class="muted">${fm}</div></div>`;
+        html=`<div class="three">${cell(L('Interval-by-interval','Intervalo a intervalo'),ibi,`${agree} ÷ ${n}`)}${cell(L('Scored-interval','Con ocurrencia'),sc,sc==null?L('No interval was scored','Ningún intervalo marcado'):`${both} ÷ ${either}`)}${cell(L('Unscored-interval','Sin ocurrencia'),un,un==null?L('Every interval was scored','Todos los intervalos marcados'):`${none} ÷ ${eitherNo}`)}</div>`;
+        html+=`<div class="items">${A.map((x,i)=>`<span class="${x!==B[i]?'dis':''}" title="${i+1}">${x?'+':'−'}${B[i]?'+':'−'}</span>`).join('')}</div>`;
+      }else if(m.id==='trial'||m.id==='exactcpi'){
+        const r=m.id==='trial'?IOA.trialByTrial(A,B):IOA.exactCountPerInterval(A,B);const agree=A.filter((x,i)=>x===B[i]).length;
+        html=`<div class="result">${r}%</div><p class="formula">${L(`${agree} ${m.id==='trial'?'trials':'intervals'} agree ÷ ${n} ${m.id==='trial'?'trials':'intervals'} × 100 = ${r}%`,`${agree} ${m.id==='trial'?'ensayos':'intervalos'} coinciden ÷ ${n} ${m.id==='trial'?'ensayos':'intervalos'} × 100 = ${r}%`)}</p>`;
+        html+=`<div class="items">${A.map((x,i)=>`<span class="${x!==B[i]?'dis':''}">${esc(String(x).replace('-','−'))}/${esc(String(B[i]).replace('-','−'))}</span>`).join('')}</div>`;
+      }else{
+        const r=m.id==='meancpi'?IOA.meanCountPerInterval(A,B):IOA.meanDurationPerOccurrence(A,B);
+        const parts=A.map((x,i)=>Math.round(IOA.ratio(x,B[i])*100));
+        html=`<div class="result">${r}%</div><p class="formula">(${parts.map(p=>p+'%').join(' + ')}) ÷ ${n} = ${r}%</p>`;
+        const show=m.parse==='time'?fmtT:fmtN;
+        html+=`<div class="items">${A.map((x,i)=>`<span class="${parts[i]<100?'dis':''}">${show(x)}/${show(B[i])}</span>`).join('')}</div>`;
+      }
+      html+=`<p class="muted">${L('Highlighted items are where the observers disagreed.','Los elementos resaltados son los desacuerdos.')}</p>`;
+    }
+    out.innerHTML=`<div class="muted">${L(...m.n)}</div>`+html;
+  }catch(e){
+    const bad=String(e.message).split(':')[1];
+    out.innerHTML=`<p class="err">${L('Some entries could not be read','No se pudieron leer algunas entradas')}${bad?`: “${esc(bad)}”`:''}. ${m.parse==='mark'?L('Use + or − for each interval.','Usa + o − para cada intervalo.'):m.parse==='trial'?L('Use one result per trial, separated by spaces.','Usa un resultado por ensayo, separados por espacios.'):m.parse==='time'?L('Use seconds or minutes:seconds.','Usa segundos o minutos:segundos.'):L('Use numbers, 0 or more.','Usa números iguales o mayores que 0.')}</p>`;
+  }
+}
+document.getElementById('methods').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;cur=b.dataset.m;renderMethods();renderForm(false);compute()});
+document.getElementById('form').addEventListener('input',compute);
+document.getElementById('form').addEventListener('submit',e=>e.preventDefault());
+document.getElementById('exampleBtn').addEventListener('click',()=>{const m=METHODS.find(x=>x.id===cur),f=document.getElementById('form');f.a.value=m.ex[0];f.b.value=m.ex[1];compute()});
+document.getElementById('clearBtn').addEventListener('click',()=>{const f=document.getElementById('form');f.a.value='';f.b.value='';compute()});
+document.addEventListener('tabula:lang',()=>{renderMethods();renderForm(true);compute()});
+renderMethods();renderForm(false);compute();
+</script>
+</body>
+</html>

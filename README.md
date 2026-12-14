@@ -10,6 +10,15 @@ Most ABA data-collection software is paid and closed-source. Tabula gives Regist
 
 ![A live session in Tabula: frequency counter, duration timer, trial buttons and a task analysis](docs/screenshots/session.png)
 
+## Free resources for RBTs
+
+**[adryan011.github.io/tabula/resources](https://adryan011.github.io/tabula/resources/)**, in English and Spanish:
+
+- **[Printable data sheets](https://adryan011.github.io/tabula/resources/sheets.html):** frequency, duration, latency, discrete trials (DTT), interval and momentary time sampling, ABC data, and task analysis. Fill them in on screen or print them blank. Every sheet is also a one-page PDF in each language ([resources/pdf](resources/pdf)).
+- **[IOA calculator](https://adryan011.github.io/tabula/resources/ioa.html):** interobserver agreement by total count, mean and exact count-per-interval, trial-by-trial, total duration, mean duration-per-occurrence, and interval-by-interval, scored-interval and unscored-interval. Each formula is shown step by step.
+- **Guides:** [choosing a measurement method](https://adryan011.github.io/tabula/resources/measurement.html) (mapped to the RBT Test Content Outline, 3rd ed.), [writing operational definitions](https://adryan011.github.io/tabula/resources/definitions.html), and a [Tabula quick start](https://adryan011.github.io/tabula/resources/quick-start.html).
+- **[English–Spanish ABA glossary](https://adryan011.github.io/tabula/resources/glossary.html):** about 70 terms with the Spanish used in Spain, common Latin American variants, and short meanings.
+
 ## Features
 
 ### Measurement

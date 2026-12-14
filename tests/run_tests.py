@@ -205,9 +205,81 @@ def browser_checks(pw):
     b.close()
 
 
+def resource_checks(pw):
+    """The free resources in resources/: pages, links, PDFs, privacy and the IOA formulas."""
+    res = ROOT / 'resources'
+    pages = sorted(res.glob('*.html'))
+    check(len(pages) >= 7, f'resources has its pages ({len(pages)} found)')
+    # Privacy: resource pages never talk to a server either.
+    for f in pages + [res / 'site.js']:
+        txt = f.read_text(encoding='utf-8')
+        for bad in ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'gtag(']:
+            check(bad not in txt, f'{f.name}: no network call ({bad})')
+    # Every relative link points at a file that exists.
+    missing = []
+    for f in pages:
+        for href in re.findall(r'(?:href|src)="([^"#:]+)(?:#[^"]*)?"', f.read_text(encoding='utf-8')):
+            if href.startswith(('http', '//', 'mailto')) or '${' in href:
+                continue
+            target = (f.parent / href).resolve()
+            if target.is_dir():
+                target = target / 'index.html'
+            if not target.exists():
+                missing.append(f'{f.name} -> {href}')
+    check(not missing, 'resource links all resolve' + (f' (missing: {missing})' if missing else ''))
+    # One PDF per data sheet and language.
+    sheet_ids = re.findall(r"\{id:'([a-z]+)'", (res / 'sheets.html').read_text(encoding='utf-8'))
+    pdfs = [res / 'pdf' / l / f'{i}.pdf' for l in ('en', 'es') for i in sheet_ids]
+    check(len(sheet_ids) >= 7 and all(p.exists() for p in pdfs), f'a PDF exists for each of the {len(sheet_ids)} data sheets in both languages')
+
+    b = pw.chromium.launch()
+    errors = []
+    for f in pages:
+        for lang in ('en', 'es'):
+            pg = b.new_page(viewport={'width': 360, 'height': 800})
+            pg.on('pageerror', lambda e, n=f.name: errors.append(f'{n}: {e}'))
+            pg.goto('file://' + str(f))
+            pg.evaluate('l => window.tabulaSetLang(l)', lang)
+            pg.wait_for_timeout(200)
+            ok = pg.evaluate('document.documentElement.lang') == lang and pg.locator('#langBtn').is_visible()
+            visible_h1 = pg.locator('h1:visible').count()
+            wide = pg.evaluate('document.documentElement.scrollWidth')
+            check(ok and visible_h1 == 1, f'{f.name} ({lang}): switches language and shows one heading')
+            if f.name != 'sheets.html':  # the paper preview scrolls inside its own box
+                check(wide <= 360, f'{f.name} ({lang}): no sideways scrolling on a phone ({wide}px)')
+            pg.close()
+    # IOA formulas against hand-worked answers.
+    pg = b.new_page()
+    pg.goto('file://' + str(res / 'ioa.html'))
+    cases = {
+        'IOA.totalCount(10,12)': 83.3, 'IOA.totalCount(0,0)': 100, 'IOA.totalDuration(330,360)': 91.7,
+        'IOA.meanCountPerInterval([2,0,1,3,0,1],[2,0,2,3,0,1])': 91.7,
+        'IOA.exactCountPerInterval([2,0,1,3,0,1],[2,0,2,3,0,1])': 83.3,
+        'IOA.meanDurationPerOccurrence([40,70,25],[45,60,25])': 91.5,
+        'IOA.trialByTrial(["+","+","-","V"],["+","+","-","+"])': 75,
+        'IOA.intervalByInterval([1,0,0,1,0,0,0,1,0,0].map(Boolean),[1,0,0,0,0,0,0,1,0,1].map(Boolean))': 80,
+        'IOA.scoredInterval([1,0,0,1,0,0,0,1,0,0].map(Boolean),[1,0,0,0,0,0,0,1,0,1].map(Boolean))': 50,
+        'IOA.unscoredInterval([1,0,0,1,0,0,0,1,0,0].map(Boolean),[1,0,0,0,0,0,0,1,0,1].map(Boolean))': 75,
+        'IOA.scoredInterval([false,false],[false,false])': None,
+    }
+    for js, exp in cases.items():
+        got = pg.evaluate(js)
+        check(got == exp, f'IOA {js.split("(")[0][4:]}: {got} (expected {exp})')
+    pg.click('[data-m="interval"]'); pg.fill('textarea[name=a]', '++-'); pg.fill('textarea[name=b]', '++')
+    check('3' in pg.inner_text('#out') and '2' in pg.inner_text('#out'), 'IOA explains records of different lengths')
+    pg.close()
+    # The app links to the resources.
+    pg = b.new_page(); pg.goto(APP); pg.wait_for_timeout(300); pg.click('[data-tab=data]')
+    check(pg.locator('a[href="resources/"]').count() == 1, 'the app links to Resources')
+    pg.close()
+    check(not errors, 'no JavaScript errors on resource pages' + (f': {errors}' if errors else ''))
+    b.close()
+
+
 if __name__ == '__main__':
     static_checks()
     with sync_playwright() as pw:
         browser_checks(pw)
+        resource_checks(pw)
     print(f'\n{len(failures)} failure(s)')
     sys.exit(1 if failures else 0)
