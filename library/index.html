@@ -49,6 +49,7 @@ p{margin:0}
 .hero{display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center}
 .hero p{font-size:clamp(1.05rem,2.4vw,1.25rem);color:var(--muted);max-width:44ch;font-weight:700;text-wrap:balance}
 .tag{display:inline-block;font:800 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.lang{display:inline-flex;align-items:center;min-height:36px;padding:2px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font:800 .85rem var(--body);text-decoration:none;color:var(--ink)}
 .who{align-self:center;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--surface);border:3px solid var(--line);border-radius:22px;padding:10px 14px;max-width:100%}
 .who label{font:800 1rem var(--body)}
 .who input{font:800 1.15rem var(--body);min-height:48px;width:13ch;max-width:100%;border-radius:14px;border:3px solid var(--line);padding:4px 12px;background:var(--surface2);color:var(--ink)}
@@ -87,7 +88,7 @@ footer{text-align:center;font-size:.9rem;color:var(--ink);background:color-mix(i
 <body>
 <div class="wrap">
   <header class="hero">
-    <span class="tag">Free · open source · no ads</span>
+    <span class="tag">Free · open source · no ads</span> <a class="lang" href="es/" lang="es">Español</a>
     <h1>Tabula Kids</h1>
     <p>Learning games for young children, read aloud and calm, designed so they work for autistic learners too.</p>
   </header>

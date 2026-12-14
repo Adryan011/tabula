@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tabula Kids en español</title>
+<meta name="description" content="Juegos de aprendizaje gratis y de código abierto para niños pequeños, pensados también para niños autistas. Todo se lee en voz alta, sin anuncios, sin cuentas, y nada sale del dispositivo.">
+<meta name="theme-color" content="#CFE9FB">
+<meta property="og:title" content="Tabula Kids">
+<meta property="og:description" content="Juegos de aprendizaje gratis para niños pequeños, en español.">
+<meta property="og:image" content="../icon-512.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tabula Kids">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: a storybook front door. Sky and hills behind; two big level cards, each with its mascot crew standing on a wooden shelf; grown-up notes underneath. */
+:root{
+  --sky1:#DDF1FF; --sky2:#BFE3FA; --hill:#A9D49A; --hill2:#8CC17E;
+  --surface:#FFFFFF; --surface2:#F4F1FF; --ink:#262049; --muted:#5D5882; --line:#D5D0EA;
+  --pink:#D63E73; --green:#1E8E57; --blue:#2C6FD0; --wood:#C99A5B; --wood2:#A97B40; --focus:#FFB800;
+  --display:"Baloo 2","Nunito","Trebuchet MS",sans-serif; --body:"Nunito","Trebuchet MS","Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --sky1:#141A33; --sky2:#1C2550; --hill:#24412F; --hill2:#1D3626;
+  --surface:#1E1B3A; --surface2:#27234A; --ink:#F1EEFF; --muted:#B8B2DA; --line:#3B3668;
+  --pink:#FF7EA8; --green:#5CD69A; --blue:#7FB2FF; --wood:#8A6A40; --wood2:#6E5230; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sky1:#141A33; --sky2:#1C2550; --hill:#24412F; --hill2:#1D3626;
+  --surface:#1E1B3A; --surface2:#27234A; --ink:#F1EEFF; --muted:#B8B2DA; --line:#3B3668;
+  --pink:#FF7EA8; --green:#5CD69A; --blue:#7FB2FF; --wood:#8A6A40; --wood2:#6E5230; color-scheme:dark}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{background:var(--hill2)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.55 var(--body);background:linear-gradient(180deg,var(--sky1),var(--sky2) 640px,var(--hill) 640px,var(--hill2) 1100px,var(--hill2))}
+a{color:inherit}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,8vw,4.4rem);letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,4vw,2.1rem)}
+h3{font-size:1.2rem}
+p{margin:0}
+.hero{display:flex;flex-direction:column;gap:6px;text-align:center;align-items:center}
+.hero p{font-size:clamp(1.05rem,2.4vw,1.25rem);color:var(--muted);max-width:44ch;font-weight:700;text-wrap:balance}
+.tag{display:inline-block;font:800 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:3px 12px;color:var(--muted)}
+.lang{display:inline-flex;align-items:center;min-height:36px;padding:2px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font:800 .85rem var(--body);text-decoration:none;color:var(--ink)}
+.who{align-self:center;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:var(--surface);border:3px solid var(--line);border-radius:22px;padding:10px 14px;max-width:100%}
+.who label{font:800 1rem var(--body)}
+.who input{font:800 1.15rem var(--body);min-height:48px;width:13ch;max-width:100%;border-radius:14px;border:3px solid var(--line);padding:4px 12px;background:var(--surface2);color:var(--ink)}
+.btn{min-height:48px;border-radius:14px;border:3px solid var(--line);background:var(--surface);color:var(--ink);font:800 1rem var(--body);padding:6px 16px;cursor:pointer}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff}
+.who .note{flex-basis:100%;text-align:center;font-size:.85rem;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.level{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--surface);border-radius:28px;padding:20px 20px 0;text-decoration:none;border:4px solid var(--c);box-shadow:0 7px 0 color-mix(in srgb,var(--c) 55%,transparent);transition:transform .15s}
+.level:hover{transform:translateY(-3px)}
+.level:active{transform:translateY(3px);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 55%,transparent)}
+.level .age{font:800 .8rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.level h2{color:var(--ink)}
+.level p{color:var(--muted)}
+.level ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:2px;color:var(--ink);font-weight:700;font-size:.97rem}
+.level .open{align-self:flex-start;margin-top:2px;background:var(--c);color:#fff;border-radius:999px;padding:8px 20px;font:800 1.1rem var(--display)}
+.crew{display:flex;align-items:flex-end;justify-content:center;gap:2px;margin-top:auto;padding-top:6px}
+.crew svg{display:block;max-width:100%;height:auto}
+.mz.lead{margin-inline:2px}
+.plank{height:16px;margin:0 -20px;border-radius:0 0 24px 24px;background:var(--wood);box-shadow:inset 0 -6px 0 var(--wood2)}
+.panel{background:var(--surface);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.feat{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border-radius:18px;padding:14px}
+.feat svg{flex:none;width:34px;height:34px}
+.feat h3{font-size:1.05rem;margin-bottom:2px;text-wrap:wrap}
+.feat p{font-size:.95rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.panel ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-flex;align-items:center;min-height:46px;padding:6px 16px;border-radius:14px;border:3px solid var(--line);font-weight:800;text-decoration:none;background:var(--surface2)}
+.links a:hover{border-color:var(--blue)}
+footer{text-align:center;font-size:.9rem;color:var(--ink);background:color-mix(in srgb,var(--surface) 80%,transparent);border-radius:18px;padding:12px 16px}
+@media (prefers-reduced-motion:reduce){.level{transition:none}.level:hover{transform:none}}
+@media (max-width:480px){.crew .mz:not(.lead) svg{width:52px;height:52px}.crew .mz.lead svg{width:84px;height:84px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">Gratis · código abierto · sin anuncios</span> <a class="lang" href="../" lang="en">English</a>
+    <h1>Tabula Kids</h1>
+    <p>Juegos de aprendizaje para niños pequeños, leídos en voz alta y tranquilos, pensados para que también funcionen para niños autistas.</p>
+  </header>
+
+  <form class="who" id="who" autocomplete="off">
+    <label for="nm" id="nmlabel">¿Quién está jugando?</label>
+    <input id="nm" type="text" maxlength="12" spellcheck="false" autocapitalize="words" placeholder="Nombre">
+    <button class="btn go" type="submit" id="nmsave">Guardar</button>
+    <span class="note" id="nmnote">Opcional. Los juegos usan el nombre, y se queda solo en este dispositivo.</span>
+  </form>
+
+  <main class="levels">
+    <a class="level" href="prek/" style="--c:var(--pink)">
+      <span class="age">Prekínder · 4 a 5 años</span>
+      <h2>Pequeños aprendices</h2>
+      <p>Bea la conejita y sus amigos ayudan con las primeras habilidades, un libro corto a la vez.</p>
+      <ul><li>Mi nombre, vocales, sílabas y el abecedario con la Ñ</li><li>Contar en tres niveles, figuras y patrones</li><li>Parejas, cuentos y escenas con calcomanías</li><li>Hojas para imprimir</li></ul>
+      <span class="open">Abrir Pequeños aprendices →</span>
+      <span class="crew"><span class="mz"><svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" focusable="false"><circle cx="22" cy="46" r="10" fill="#F06292" stroke="#262049" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="61" r="10" fill="#9C6ADE" stroke="#262049" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="76" r="9" fill="#4FC3D9" stroke="#262049" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 42 L25 17 L43 33 Z" fill="#fff" stroke="#262049" stroke-width="3" stroke-linejoin="round"/><path d="M70 42 L75 17 L57 33 Z" fill="#fff" stroke="#262049" stroke-width="3" stroke-linejoin="round"/><path d="M50 2 L42.5 32 H57.5 Z" fill="#F2B01E" stroke="#262049" stroke-width="3" stroke-linejoin="round"/><path d="M46 19 L53.5 15 M44.2 27 L56 21.5" stroke="#262049" stroke-width="2" fill="none"/><ellipse cx="50" cy="61" rx="30" ry="31" fill="#fff" stroke="#262049" stroke-width="3" stroke-linejoin="round"/><path d="M36 37 q9 -12 24 -3 q-5 11 -16 9 q-7 0 -8 -6z" fill="#F06292" stroke="#262049" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="50" cy="79" rx="17" ry="11" fill="#FBD9E5" stroke="#262049" stroke-width="2.5" stroke-linejoin="round"/><circle cx="44" cy="78" r="1.8" fill="#262049"/><circle cx="56" cy="78" r="1.8" fill="#262049"/><path d="M44 84 q6 4 12 0" fill="none" stroke="#262049" stroke-width="2.2" stroke-linecap="round"/><circle cx="37" cy="59" r="4.5" fill="#262049"/><circle cx="63" cy="59" r="4.5" fill="#262049"/><circle cx="38.5" cy="57.5" r="1.5" fill="#fff"/><circle cx="64.5" cy="57.5" r="1.5" fill="#fff"/><path d="M31 54 l-4 -3 M33 52 l-3 -4 M69 54 l4 -3 M67 52 l3 -4" stroke="#262049" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mz lead"><svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true" focusable="false"><ellipse cx="34" cy="24" rx="10" ry="24" fill="#fff" stroke="#262049" stroke-width="3"/><ellipse cx="66" cy="24" rx="10" ry="24" fill="#fff" stroke="#262049" stroke-width="3"/><ellipse cx="34" cy="26" rx="4.5" ry="16" fill="#F7A8C4"/><ellipse cx="66" cy="26" rx="4.5" ry="16" fill="#F7A8C4"/><ellipse cx="50" cy="64" rx="32" ry="29" fill="#fff" stroke="#262049" stroke-width="3"/><circle cx="38" cy="60" r="4.5" fill="#262049"/><circle cx="62" cy="60" r="4.5" fill="#262049"/><circle cx="39.5" cy="58.5" r="1.5" fill="#fff"/><circle cx="63.5" cy="58.5" r="1.5" fill="#fff"/><circle cx="28" cy="70" r="5" fill="#F7A8C4"/><circle cx="72" cy="70" r="5" fill="#F7A8C4"/><path d="M46 67 h8 l-4 5 z" fill="#D63E73"/><path d="M50 72 q-5 7 -10 3 M50 72 q5 7 10 3" fill="none" stroke="#262049" stroke-width="2.5" stroke-linecap="round"/><path d="M50 40 l-12 -7 v14 z M50 40 l12 -7 v14 z" fill="#D63E73" stroke="#262049" stroke-width="2"/><circle cx="50" cy="40" r="3.5" fill="#F2B01E" stroke="#262049" stroke-width="2"/></svg></span><span class="mz"><svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" focusable="false"><circle cx="24" cy="27" r="13" fill="#262049" stroke="#262049" stroke-width="3" stroke-linejoin="round"/><circle cx="76" cy="27" r="13" fill="#262049" stroke="#262049" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="59" r="35" fill="#fff" stroke="#262049" stroke-width="3" stroke-linejoin="round"/><ellipse cx="36" cy="57" rx="9.5" ry="12.5" transform="rotate(18 36 57)" fill="#262049" /><ellipse cx="64" cy="57" rx="9.5" ry="12.5" transform="rotate(-18 64 57)" fill="#262049" /><circle cx="37" cy="57" r="4.5" fill="#fff"/><circle cx="63" cy="57" r="4.5" fill="#fff"/><circle cx="37.5" cy="57.5" r="2.4" fill="#262049"/><circle cx="62.5" cy="57.5" r="2.4" fill="#262049"/><ellipse cx="50" cy="70" rx="5.5" ry="3.8" fill="#262049"/><path d="M50 74 q-5 7 -10 3 M50 74 q5 7 10 3" fill="none" stroke="#262049" stroke-width="2.5" stroke-linecap="round"/><circle cx="25" cy="73" r="5" fill="#F7A8C4" /><circle cx="75" cy="73" r="5" fill="#F7A8C4" /><path d="M50 25 q9 -15 23 -9 q-7 13 -23 9z" fill="#5DBB63" stroke="#262049" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 25 q10 -5 18 -7" stroke="#262049" stroke-width="1.5" fill="none"/></svg></span><span class="mz"><svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" focusable="false"><ellipse cx="38" cy="94" rx="10" ry="4.5" fill="#FB8C00" stroke="#262049" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="62" cy="94" rx="10" ry="4.5" fill="#FB8C00" stroke="#262049" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="50" cy="55" rx="35" ry="40" fill="#34457A" stroke="#262049" stroke-width="3" stroke-linejoin="round"/><path d="M50 39 C44 26 22 29 22 50 C22 74 34 92 50 92 C66 92 78 74 78 50 C78 29 56 26 50 39 Z" fill="#fff" stroke="#262049" stroke-width="2.5" stroke-linejoin="round"/><circle cx="39" cy="52" r="4.5" fill="#262049"/><circle cx="61" cy="52" r="4.5" fill="#262049"/><circle cx="40.5" cy="50.5" r="1.5" fill="#fff"/><circle cx="62.5" cy="50.5" r="1.5" fill="#fff"/><path d="M43 60 h14 l-7 9 z" fill="#FB8C00" stroke="#262049" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="65" r="5" fill="#F7A8C4" /><circle cx="70" cy="65" r="5" fill="#F7A8C4" /><circle cx="73.0" cy="10.5" r="5.5" fill="#E53935" stroke="#262049" stroke-width="2"/><circle cx="79.2" cy="15.0" r="5.5" fill="#E53935" stroke="#262049" stroke-width="2"/><circle cx="76.8" cy="22.3" r="5.5" fill="#E53935" stroke="#262049" stroke-width="2"/><circle cx="69.2" cy="22.3" r="5.5" fill="#E53935" stroke="#262049" stroke-width="2"/><circle cx="66.8" cy="15.0" r="5.5" fill="#E53935" stroke="#262049" stroke-width="2"/><circle cx="73" cy="17" r="4" fill="#F2B01E" stroke="#262049" stroke-width="2"/></svg></span></span>
+      <span class="plank" aria-hidden="true"></span>
+    </a>
+    <a class="level" href="../grade2/" style="--c:var(--green)">
+      <span class="age">Segundo grado · 7 a 8 años</span>
+      <h2>Segundo grado</h2>
+      <p>Rory el T-rex y su equipo siguen un horario con dibujos: haz el trabajo, llena los huevos y elige un premio.</p>
+      <ul><li>Palabras frecuentes, sílabas y ortografía</li><li>Sumas, restas, la hora y el dinero</li><li>Parejas, comprensión de lectura y escritura</li><li>Escenas de dinosaurios y animales</li></ul>
+      <span class="open">Abrir Segundo grado (en inglés por ahora) →</span>
+      <span class="crew"><span class="mz"><svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" focusable="false"><g stroke="#262049" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="36" r="31" fill="#B5667B"/><ellipse cx="37" cy="93" rx="8" ry="4.5" fill="#D69AAB"/><ellipse cx="63" cy="93" rx="8" ry="4.5" fill="#D69AAB"/><ellipse cx="50" cy="79" rx="21" ry="15" fill="#D69AAB"/><ellipse cx="50" cy="45" rx="24" ry="21" fill="#D69AAB"/><polygon points="33,31 27,10 41,27" fill="#F6EEDD"/><polygon points="67,31 73,10 59,27" fill="#F6EEDD"/><polygon points="45,51 50,39 55,51" fill="#F6EEDD"/><circle cx="31" cy="52" r="4.5" fill="#F4A6B8" stroke="none"/><circle cx="69" cy="52" r="4.5" fill="#F4A6B8" stroke="none"/><circle cx="38" cy="42" r="4" fill="#262049" stroke="none"/><circle cx="62" cy="42" r="4" fill="#262049" stroke="none"/><circle cx="39.3" cy="40.6" r="1.3" fill="#fff" stroke="none"/><circle cx="63.3" cy="40.6" r="1.3" fill="#fff" stroke="none"/><path d="M43 57 Q50 63 57 57" fill="none"/></g></svg></span><span class="mz lead"><svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true" focusable="false"><g stroke="#262049" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M62 80 Q90 82 93 60 Q80 72 64 66 Z" fill="#7FB08F"/><ellipse cx="38" cy="92" rx="9" ry="5" fill="#7FB08F"/><ellipse cx="62" cy="92" rx="9" ry="5" fill="#7FB08F"/><ellipse cx="50" cy="74" rx="22" ry="18" fill="#7FB08F"/><ellipse cx="50" cy="79" rx="12" ry="10" fill="#DCEBD9" stroke="none"/><path d="M31 68 q-8 2 -7 9" fill="none"/><path d="M69 68 q8 2 7 9" fill="none"/><polygon points="34,20 39,8 45,17" fill="#E9B44C"/><polygon points="45,16 50,5 56,16" fill="#E9B44C"/><polygon points="56,17 62,8 67,20" fill="#E9B44C"/><ellipse cx="50" cy="38" rx="28" ry="24" fill="#7FB08F"/><circle cx="31" cy="46" r="4.5" fill="#F4A6B8" stroke="none"/><circle cx="69" cy="46" r="4.5" fill="#F4A6B8" stroke="none"/><circle cx="39" cy="35" r="4" fill="#262049" stroke="none"/><circle cx="61" cy="35" r="4" fill="#262049" stroke="none"/><circle cx="40.3" cy="33.6" r="1.3" fill="#fff" stroke="none"/><circle cx="62.3" cy="33.6" r="1.3" fill="#fff" stroke="none"/><circle cx="46" cy="43" r="1" fill="#262049" stroke="none"/><circle cx="54" cy="43" r="1" fill="#262049" stroke="none"/><path d="M40 49 Q50 58 60 49" fill="none"/><polygon points="44,52 47,53 45.5,56.5" fill="#fff" stroke-width="1.5"/><polygon points="53,53 56,52 54.5,56.5" fill="#fff" stroke-width="1.5"/></g></svg></span><span class="mz"><svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" focusable="false"><g stroke="#262049" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="44" cy="14" r="3" fill="#E9B44C" stroke-width="2"/><circle cx="52" cy="14" r="3" fill="#E9B44C" stroke-width="2"/><circle cx="60" cy="14" r="3" fill="#E9B44C" stroke-width="2"/><path d="M30 42 L36 21 Q37 18 41 18 L62 18 Q66 18 67 21 L73 42 Z" fill="#6F8FBF"/><path d="M39 38 L43 24 L60 24 L64 38 Z" fill="#DCEBF7" stroke-width="2"/><circle cx="27" cy="77" r="17" fill="#3A3F55"/><circle cx="73" cy="77" r="17" fill="#3A3F55"/><circle cx="27" cy="77" r="6" fill="#C9D2DE" stroke-width="2"/><circle cx="73" cy="77" r="6" fill="#C9D2DE" stroke-width="2"/><rect x="12" y="40" width="76" height="26" rx="9" fill="#6F8FBF"/><circle cx="27" cy="57" r="4.5" fill="#F4A6B8" stroke="none"/><circle cx="73" cy="57" r="4.5" fill="#F4A6B8" stroke="none"/><circle cx="39" cy="50" r="4" fill="#262049" stroke="none"/><circle cx="61" cy="50" r="4" fill="#262049" stroke="none"/><circle cx="40.3" cy="48.6" r="1.3" fill="#fff" stroke="none"/><circle cx="62.3" cy="48.6" r="1.3" fill="#fff" stroke="none"/><path d="M44 55 Q50 61 56 55" fill="none"/></g></svg></span><span class="mz"><svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" focusable="false"><g stroke="#262049" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="27" cy="22" r="11" fill="#C9A26B"/><circle cx="73" cy="22" r="11" fill="#C9A26B"/><circle cx="27" cy="22" r="5" fill="#F1E1C6" stroke="none"/><circle cx="73" cy="22" r="5" fill="#F1E1C6" stroke="none"/><ellipse cx="37" cy="93" rx="8" ry="4.5" fill="#C9A26B"/><ellipse cx="63" cy="93" rx="8" ry="4.5" fill="#C9A26B"/><ellipse cx="50" cy="80" rx="20" ry="15" fill="#C9A26B"/><ellipse cx="50" cy="84" rx="11" ry="8" fill="#F1E1C6" stroke="none"/><ellipse cx="50" cy="42" rx="30" ry="26" fill="#C9A26B"/><circle cx="29" cy="49" r="4.5" fill="#F4A6B8" stroke="none"/><circle cx="71" cy="49" r="4.5" fill="#F4A6B8" stroke="none"/><ellipse cx="50" cy="51" rx="12" ry="9" fill="#F1E1C6" stroke-width="2"/><ellipse cx="50" cy="46.5" rx="4" ry="3" fill="#262049" stroke="none"/><path d="M50 50 V53.5 M45.5 53 Q50 57.5 54.5 53" fill="none" stroke-width="2"/><circle cx="38" cy="37" r="4" fill="#262049" stroke="none"/><circle cx="62" cy="37" r="4" fill="#262049" stroke="none"/><circle cx="39.3" cy="35.6" r="1.3" fill="#fff" stroke="none"/><circle cx="63.3" cy="35.6" r="1.3" fill="#fff" stroke="none"/></g></svg></span></span>
+      <span class="plank" aria-hidden="true"></span>
+    </a>
+  </main>
+
+  <section class="panel" aria-labelledby="h-every">
+    <h2 id="h-every">Hecho para todo tipo de niños</h2>
+    <div class="feats">
+      <div class="feat"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 13h6l8-7v22l-8-7H6z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 11q4 6 0 12M27 7q7 10 0 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><div><h3>Todo se lee en voz alta</h3><p>Los niños que todavía no leen también pueden jugar. Toca la bocina para oírlo otra vez.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="6" width="24" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M10 13h14M10 18h9M10 23h6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><div><h3>Una tarea a la vez</h3><p>El mismo diseño y las mismas palabras en cada pantalla, sin sorpresas.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="12" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="17" cy="17" r="5" fill="currentColor"/></svg><div><h3>Un botón de descanso en todas partes</h3><p>Una pantalla tranquila para respirar que el niño puede elegir cuando quiera, y dejar cuando esté listo.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M8 18l6 6L26 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Errores sin regaños</h3><p>Sin zumbidos ni cruces rojas. La opción equivocada se apaga y el niño lo intenta otra vez.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 24c5-10 17-10 22 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M10 12l2 3M17 9v4M24 12l-2 3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><div><h3>Modo tranquilo</h3><p>Colores más suaves y sin rebotes ni estrellas que caen, para niños a quienes el movimiento les molesta.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="15" width="20" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M11 15v-4a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><div><h3>Privado desde el inicio</h3><p>Sin cuentas y sin rastreo. Las estrellas y el progreso se quedan en la tableta donde se juega.</p></div></div>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="panel" aria-labelledby="h-grown">
+      <h2 id="h-grown">Para padres, maestros y terapeutas</h2>
+      <ul>
+        <li>Segundo grado tiene un horario con dibujos, una tira de primero-después, huevos como fichas y la elección de un premio. Su página para adultos, con candado, ajusta las opciones de respuesta, los niveles de ayuda, el tiempo de espera y las reglas de dominio, y muestra el progreso.</li>
+        <li>También tiene una guía de enseñanza que resume la investigación actual sobre cómo enseñar a niños autistas, con fuentes.</li>
+        <li>Pequeños aprendices es más sencillo: libros cortos con estrellas, un botón de descanso y un modo tranquilo en Consejos y ajustes.</li>
+        <li>Agréguelo a la pantalla de inicio de una tableta: se abre como una app y funciona sin internet después de la primera visita.</li>
+        <li>Estos juegos apoyan la enseñanza. No reemplazan a los maestros, terapeutas ni el plan de tratamiento del niño.</li>
+      </ul>
+    </section>
+    <section class="panel" aria-labelledby="h-own">
+      <h2 id="h-own">Haga uno para su hijo</h2>
+      <p>El código es libre para copiar y cambiar bajo la licencia MIT. Cambie las mascotas por las cosas favoritas de su hijo, agregue juegos o tradúzcalo.</p>
+      <p>La guía (en inglés) explica paso a paso cómo planear una biblioteca para un niño, con las preguntas que hay que contestar primero. Puede dársela a un asistente de inteligencia artificial para que le ayude a construirla.</p>
+      <div class="links">
+        <a href="https://github.com/Adryan011/tabula/blob/main/library/docs/BUILD-YOUR-OWN.md">Leer la guía</a>
+        <a href="https://github.com/Adryan011/tabula/tree/main/library">Ver el código</a>
+        <a href="https://adryan011.github.io/tabula/">Tabula para datos de sesión</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>Tabula Kids es parte de <a href="https://github.com/Adryan011/tabula">Tabula</a>, herramientas gratis y de código abierto hechas por un RBT. Licencia MIT.</footer>
+</div>
+<script>
+(function(){
+  var KEY='tabulakids-name',f=document.getElementById('who'),i=document.getElementById('nm'),note=document.getElementById('nmnote'),lab=document.getElementById('nmlabel');
+  function clean(v){return (v||'').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g,'').slice(0,12)}
+  function show(n){i.value=n;lab.textContent=n?'Hoy juega:':'¿Quién está jugando?';note.textContent=n?'Guardado en este dispositivo. Cámbialo o borra la casilla y guarda.':'Opcional. Los juegos usan el nombre, y se queda solo en este dispositivo.'}
+  var n='';try{n=clean(localStorage.getItem(KEY))}catch(e){}show(n);
+  f.addEventListener('submit',function(e){e.preventDefault();var v=clean(i.value);try{if(v)localStorage.setItem(KEY,v);else localStorage.removeItem(KEY)}catch(err){}show(v);note.textContent=v?'Guardado. Elige un nivel abajo.':'Se borró el nombre.'});
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){})})}
+</script>
+</body>
+</html>

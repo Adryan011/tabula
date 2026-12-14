@@ -15,6 +15,10 @@ Tabula Kids is a sister project of [Tabula](../README.md), the free ABA data-col
 
 Both levels read every instruction aloud, have a break button with a calm breathing screen, never use buzzers or red crosses, and offer a calmer look with softer colors and less motion.
 
+## En español
+
+A Latin American Spanish version lives in [es/](es/): a Spanish landing page and **Pequeños aprendices** (Little Learners), with a Spanish voice, the alphabet with Ñ, and Spanish reading games (vowels, syllables, rhymes, frequent words, reading and building words). The Second Grade level is being translated next. Each page has a link to switch languages.
+
 ## Privacy
 
 - No accounts, no ads, no analytics and no server. Nothing the child does is sent anywhere.

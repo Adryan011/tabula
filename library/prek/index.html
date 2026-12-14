@@ -297,7 +297,7 @@ Q.countwords=function(){return pick(SENT,8).map(function(s){return {q:taps(s[0].
 var FIND=[['I see the cat.','the'],['We can go.','can'],['I like the sun.','like'],['We see a dog.','we'],['Mom and I go.','and'],['I can run.','I'],['Go to the bed.','go'],['I see a bee.','see']];
 Q.findword=function(){return shuf(FIND).map(function(f){var ws=f[0].replace('.','').split(' ');return {q:'<small>Find the word</small>'+f[1],say:f[0]+' Find the word, '+f[1]+'.',cls:'sent',
  opts:ws.map(function(w){return {h:w,ok:w.toLowerCase()===f[1].toLowerCase()}})}})};
-Q.countletters=function(){return pick(['cat','go','Bea','moon',NAME||'rabbit','sun','frog','apple','we','bunny','I','star'],8).map(function(w){return {q:taps(w.split('')),taps:1,say:'The word is '+w+'. Tap each letter. How many letters?',opts:numOpts(w.length,1,7)}})};
+Q.countletters=function(){return pick(['cat','go','Bea','moon',(NAME&&NAME.length<=7?NAME:'rabbit'),'sun','frog','apple','we','bunny','I','star'],8).map(function(w){return {q:taps(w.split('')),taps:1,say:'The word is '+w+'. Tap each letter. How many letters?',opts:numOpts(w.length,1,7)}})};
 var LOOK={b:'dpq',d:'bpq',p:'qbd',q:'pbd',m:'nwu',n:'muh',u:'nvw',i:'ljt',l:'itj',a:'oec',e:'aco',o:'ace',c:'eoa',h:'nbk',f:'tlj',t:'flj',g:'qyj',j:'igy',k:'hxf',r:'nvs',s:'zxc',v:'wuy',w:'vmu',x:'kzs',y:'vgj',z:'sxk'};
 Q.bigsmall=function(){return pick('ABDEGHMNPQRTAF'.split('').filter(function(x,i,a){return a.indexOf(x)===i}),8).map(function(U){var l=U.toLowerCase(),d=pick(LOOK[l].split(''),2);
  return {q:U,say:'Find the little letter that goes with big '+U+'.',opts:shuf([{h:l,ok:true},{h:d[0],ok:false},{h:d[1],ok:false}])}})};
@@ -792,7 +792,7 @@ var byId={};G.forEach(function(g){byId[g.id]=g});
 function open(g){if(g.s==='name'&&!NAME&&g.id!=='setname')g=byId.setname;curM=STORY[g.id]?STORY[g.id].k:SCNK[g.id]?SCNK[g.id]:MAS[g.s];coach='<div class="coach">'+mas(curM,64)+'<p class="bubble"></p></div>';(V[g.id]||quiz)(g)}
 function home(){
   token++;hush();
-  var h='<header class="hero"><span class="crew">'+mas('luna',62)+bea(108)+mas('pip',62)+mas('poppy',62)+'</span><div class="grow"><h1>'+(NAME?NAME+'\'s Library':'Little Learners')+'</h1><p>Pick a book and play with Bea, Luna, Pip and Poppy.</p><a class="lvlink" href="../">← All levels</a></div><span class="pill">⭐ '+total()+' stars</span></header><nav class="jump" aria-label="Shelves">'+
+  var h='<header class="hero"><span class="crew">'+mas('luna',62)+bea(108)+mas('pip',62)+mas('poppy',62)+'</span><div class="grow"><h1>'+(NAME?NAME+'\'s Library':'Little Learners')+'</h1><p>Pick a book and play with Bea, Luna, Pip and Poppy.</p><a class="lvlink" href="../">← All levels</a> <a class="lvlink" href="../es/prek/" lang="es">Español</a></div><span class="pill">⭐ '+total()+' stars</span></header><nav class="jump" aria-label="Shelves">'+
     SECT.filter(function(s){return s[0]!=='print'&&s[0]!=='help'}).map(function(s){return '<button data-j="'+s[0]+'" style="--c:var('+s[2]+')">'+s[1]+'</button>'}).join('')+'</nav>';
   SECT.forEach(function(s){h+='<section class="shelf" id="sh-'+s[0]+'"><h2>'+mas(MAS[s[0]],46)+s[1]+'</h2><p class="sub">'+s[3]+'</p><div class="books">'+
     G.filter(function(g){return g.s===s[0]&&(s[0]!=='name'||(NAME?g.id!=='setname':g.id==='setname'))}).map(function(g){var n=stars[g.id]||0,sc=(s[0]==='print'||s[0]==='help')?'':'<span class="st">'+'★★★'.slice(0,n)+'☆☆☆'.slice(n)+'</span>';
