@@ -45,6 +45,7 @@ Most ABA data-collection software is paid and closed-source. Tabula gives Regist
 - **English and Spanish (Castilian):** switch at any time with the button in the top bar. Your choice is remembered.
 - **Export:** a CSV that opens in Excel or Google Sheets, and a full JSON backup you can import again.
 - **Backup reminder:** if you have recorded sessions and haven't backed up for 7 days, the Session tab reminds you, and Tabula asks the browser to keep its data.
+- **Moving to the Home Screen:** on iPhone and iPad, Tabula explains how to bring your data from Safari to the Home Screen app, and the Home Screen app offers to import your backup.
 - **Works offline** and on any screen size.
 
 <p>
@@ -58,12 +59,12 @@ Tabula has **no server**. All data stays in the browser's local storage on the d
 
 - Identify learners with codes or initials, never full names.
 - Clearing your browser data erases Tabula's data, so export a backup regularly. Tabula reminds you when your last backup is more than a week old.
-- On iPhone and iPad, add Tabula to the Home Screen. Safari can otherwise erase a website's saved data after 7 days without a visit.
+- On iPhone and iPad, add Tabula to the Home Screen. Safari can otherwise erase a website's saved data after 7 days without a visit. The Home Screen app has its own storage, separate from Safari, so download a backup in Safari first and import it in the Home Screen app. Tabula shows these steps under **Data and privacy**, and the Home Screen app offers to import a backup while it has no data of its own.
 - Follow your agency's policies, and HIPAA or FERPA where they apply, for storing and moving client data.
 
 ## Getting started
 
-1. Open **[adryan011.github.io/tabula](https://adryan011.github.io/tabula/)**. On a tablet or phone, choose **Add to Home Screen** so it opens like an app.
+1. Open **[adryan011.github.io/tabula](https://adryan011.github.io/tabula/)**. On a tablet or phone, choose **Add to Home Screen** so it opens like an app. On iPhone and iPad, if you already recorded sessions in Safari, download a backup there first and import it in the Home Screen app.
 2. Explore the sample learner, then open **Data and privacy** and choose **Clear sample data**.
 3. Add your learners (codes only) and their targets, each with an operational definition.
 4. Start a session and record.

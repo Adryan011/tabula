@@ -201,6 +201,54 @@ def browser_checks(pw):
           'page still loads when navigator.storage is missing')
     ctx.close()
 
+    # 9. Moving to the Home Screen on iPhone and iPad (the Home Screen app has its own storage)
+    pg9 = page(width=390)
+    check(pg9.locator('#moveNote').count() == 0, 'no "Moving from Safari" note in the browser')
+    pg9.click('[data-tab=data]')
+    check(pg9.locator('#moveSteps li').count() == 3 and 'Download backup' in pg9.inner_text('#moveSteps'),
+          'data tab gives the three steps: back up, add to Home Screen, import')
+
+    def standalone_page(locale='en-US', how='ios'):
+        c = b.new_context(locale=locale, viewport={'width': 390, 'height': 844})
+        if how == 'ios':
+            c.add_init_script('Object.defineProperty(Navigator.prototype,"standalone",{configurable:true,get:()=>true})')
+        else:
+            c.add_init_script('const _mm=window.matchMedia.bind(window);window.matchMedia=q=>q.includes("display-mode: standalone")?'
+                              '{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:_mm(q)')
+        p = c.new_page(); p.on('pageerror', lambda e: errors.append(str(e)))
+        p.goto(APP); p.wait_for_timeout(300)
+        return c, p
+
+    ctx, p9 = standalone_page()
+    check(p9.locator('#moveNote').count() == 1, 'Home Screen app with sample data shows "Moving from Safari?"')
+    check(p9.evaluate('document.documentElement.scrollWidth') <= 390, '"Moving from Safari?" note fits a phone screen')
+    p9.click('[data-act=goimport]'); p9.wait_for_timeout(200)
+    check(p9.evaluate('location.hash') == '#data' and p9.evaluate('document.activeElement.id') == 'importFile',
+          'the note\'s button opens the import section')
+    check(p9.locator('#moveSteps').count() == 0, 'Home Screen advice is hidden when Tabula runs from the Home Screen')
+    p9.fill('#importText', json.dumps(real)); p9.click('[data-act=importtext]'); p9.click('#dlgYes'); p9.wait_for_timeout(200)
+    p9.click('[data-tab=session]'); p9.wait_for_timeout(200)
+    check(p9.locator('#moveNote').count() == 0 and 'Z9' in p9.inner_text('main'), 'note goes away once a backup is imported')
+    p9.click('[data-tab=data]'); p9.click('[data-act=reset]'); p9.click('#dlgYes'); p9.click('[data-tab=session]'); p9.wait_for_timeout(200)
+    check(p9.locator('#moveNote').count() == 1, 'note shows in an empty Home Screen app')
+    p9.click('[data-act=nomove]'); p9.wait_for_timeout(200)
+    check(p9.locator('#moveNote').count() == 0, 'note can be dismissed with Not now')
+    p9.reload(); p9.wait_for_timeout(300)
+    check(p9.locator('#moveNote').count() == 0, 'dismissed note stays hidden')
+    check(p9.evaluate('JSON.parse(localStorage.getItem("tabula.backup")).nomove') == 1 and
+          'nomove' not in p9.evaluate('localStorage.getItem("tabula.v1")'), 'dismissal is kept apart from the saved data')
+    ctx.close()
+    ctx, p10 = standalone_page(how='display-mode')
+    check(p10.locator('#moveNote').count() == 1, 'display-mode standalone is detected too')
+    p10.evaluate('d=>localStorage.setItem("tabula.v1",JSON.stringify(d))', real); p10.reload(); p10.wait_for_timeout(300)
+    check(p10.locator('#moveNote').count() == 0, 'no note when the Home Screen app already has real data')
+    ctx.close()
+    ctx, p11 = standalone_page(locale='es-ES')
+    check('¿Vienes de Safari?' in p11.inner_text('#moveNote'), '"Moving from Safari?" note is in Spanish')
+    ctx.close()
+    pg12 = page(width=390, locale='es-ES'); pg12.click('[data-tab=data]')
+    check('pantalla de inicio' in pg12.inner_text('#moveSteps'), 'Home Screen steps are in Spanish')
+
     check(not errors, 'no JavaScript errors' + (f': {errors}' if errors else ''))
     b.close()
 

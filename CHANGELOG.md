@@ -2,6 +2,19 @@
 
 All notable changes to Tabula are listed here.
 
+## 2.3.0 (2026-12-17)
+
+### Added
+- **Safe move to the Home Screen on iPhone and iPad.** Tabula opened from the Home Screen has its own storage, separate from Safari, and starts without your data. The Home Screen advice under **Data and privacy** now gives three steps: download a backup in Safari, add Tabula to the Home Screen, then import the backup there.
+- When Tabula runs from the Home Screen and has only sample data or no data, the Session tab shows **Moving from Safari?** with a button to the import section. **Not now** hides it.
+
+### Changed
+- The Home Screen advice is hidden when Tabula already runs from the Home Screen (`navigator.standalone` or `display-mode: standalone`).
+- The quick start mentions the new note.
+
+### Notes
+- "Not now" is remembered in the `tabula.backup` key. The saved data format (`tabula.v1`) is unchanged.
+
 ## 2.2.0 (2026-12-14)
 
 ### Added
