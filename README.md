@@ -46,7 +46,9 @@ Most ABA data-collection software is paid and closed-source. Tabula gives Regist
 - **Export:** a CSV that opens in Excel or Google Sheets, and a full JSON backup you can import again.
 - **Backup reminder:** if you have recorded sessions and haven't backed up for 7 days, the Session tab reminds you, and Tabula asks the browser to keep its data.
 - **Moving to the Home Screen:** on iPhone and iPad, Tabula explains how to bring your data from Safari to the Home Screen app, and the Home Screen app offers to import your backup.
-- **Works offline** and on any screen size.
+- **Works offline:** after you open Tabula once, the app and the free resources open without internet, for example in a school with no signal.
+- **Installable:** add it to the Home Screen and it opens full screen with its own icon.
+- Works on any screen size.
 
 <p>
 <img src="docs/screenshots/report.png" alt="A printable session summary" width="62%">
@@ -60,6 +62,7 @@ Tabula has **no server**. All data stays in the browser's local storage on the d
 - Identify learners with codes or initials, never full names.
 - Clearing your browser data erases Tabula's data, so export a backup regularly. Tabula reminds you when your last backup is more than a week old.
 - On iPhone and iPad, add Tabula to the Home Screen. Safari can otherwise erase a website's saved data after 7 days without a visit. The Home Screen app has its own storage, separate from Safari, so download a backup in Safari first and import it in the Home Screen app. Tabula shows these steps under **Data and privacy**, and the Home Screen app offers to import a backup while it has no data of its own.
+- For offline use, a service worker (`sw.js`) keeps a copy of Tabula's own files on the device. It downloads only those files and sends nothing.
 - Follow your agency's policies, and HIPAA or FERPA where they apply, for storing and moving client data.
 
 ## Getting started

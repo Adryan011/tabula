@@ -5,6 +5,7 @@ Tabula is a free, open-source ABA (Applied Behavior Analysis) session data-colle
 ## How the app is built
 
 - One file: `index.html` (HTML, CSS and one inline script). No build step, no framework, no dependencies except the Atkinson Hyperlegible Google Font.
+- For offline use and installing, `manifest.json`, the icons and `sw.js` sit next to it. `sw.js` keeps a copy of Tabula's own files and the font, and only handles GET requests. It must never send data or touch `library/`. `index.html` still works on its own when opened as a file.
 - All data lives in the browser's `localStorage` under the key `tabula.v1` (state: `learners`, `sessions`, `live`). The language choice is stored under `tabula.lang`.
 - Every interface string goes through `T('English text', {vars})`, or `P(n, 'one form', '{n} other form')` for counts. Spanish (Castilian, Spain) translations live in the `ES` object, keyed by the English text.
 - Target kinds: `frequency`, `duration`, `trial` (DTT), `interval` (`method`: partial, whole or mts; `len` in seconds) and `chain` (task analysis with `steps`). Targets can have `goal` and `phases`.
@@ -38,7 +39,7 @@ Tabula is a free, open-source ABA (Applied Behavior Analysis) session data-colle
 3. Implement it in `index.html`, or in `resources/` for a resource item. Add the Spanish text.
 4. Add or extend checks in `tests/run_tests.py` for the new behavior.
 5. Run `python3 tests/run_tests.py`. If Playwright is missing: `pip install playwright --break-system-packages && python3 -m playwright install chromium`. **Do not push unless every check passes.** If you can't make the tests pass, push nothing to `main`. Put the work on a branch named `wip/<short-name>` instead and describe the problem in the run summary.
-6. Update `CHANGELOG.md` (new version entry; bump the minor version for features, patch for fixes), mark the item done in `ROADMAP.md`, and update `README.md` if users would notice the change. Replace a screenshot in `docs/screenshots/` only if the change makes the old one wrong.
+6. Update `CHANGELOG.md` (new version entry; bump the minor version for features, patch for fixes), set the cache name in `sw.js` to the new version (the tests check this, so updated files reach people offline), mark the item done in `ROADMAP.md`, and update `README.md` if users would notice the change. Replace a screenshot in `docs/screenshots/` only if the change makes the old one wrong.
 7. Commit as "Adrian Aguilera Garcia <Adryan011@users.noreply.github.com>" with a clear message, and push to `main`.
 8. Open the live site after about two minutes and check that the change is there and the page loads without errors.
 

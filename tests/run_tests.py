@@ -324,10 +324,99 @@ def resource_checks(pw):
     b.close()
 
 
+def offline_checks(pw):
+    """Offline use: manifest, icons and the service worker (sw.js)."""
+    import functools, http.server, shutil, struct, tempfile, threading
+    sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
+    # The manifest and its icons.
+    man = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
+    check(man.get('display') == 'standalone' and man.get('start_url') == './' and man.get('name') == 'Tabula',
+          'manifest names Tabula, starts at ./ and opens standalone')
+
+    def png_size(p):
+        b = p.read_bytes()
+        return struct.unpack('>II', b[16:24]) if b[:8] == b'\x89PNG\r\n\x1a\n' else None
+    bad = [i['src'] for i in man['icons'] if png_size(ROOT / i['src']) != tuple(int(x) for x in i['sizes'].split('x'))]
+    check(not bad and any(i.get('purpose') == 'maskable' for i in man['icons']), 'manifest icons are PNGs of the stated size, with a maskable one' + (f' (bad: {bad})' if bad else ''))
+    check(png_size(ROOT / 'apple-touch-icon.png') == (180, 180), 'apple-touch-icon is a 180 px PNG for iPhone and iPad')
+    html = (ROOT / 'index.html').read_text(encoding='utf-8')
+    check('rel="manifest" href="manifest.json"' in html and 'rel="apple-touch-icon" href="apple-touch-icon.png"' in html,
+          'index.html links the manifest and the Home Screen icon')
+    # The service worker's file list and rules.
+    pdfs = re.search(r"const PDFS=\[([^\]]*)\]", sw).group(1)
+    core = re.findall(r"'([^']+)'", re.search(r"const CORE=\[(.*?)\];", sw, re.S).group(1))
+    core = [c for c in core if not c.endswith('/') and not c.startswith('.')] + [f'resources/pdf/{l}/{p}.pdf' for l in ('en', 'es') for p in re.findall(r"'(\w+)'", pdfs)]
+    missing = [c for c in core if not (ROOT / c).exists()]
+    check(not missing, 'every file the service worker saves exists' + (f' (missing: {missing})' if missing else ''))
+    res = ROOT / 'resources'
+    wanted = [str(p.relative_to(ROOT)) for p in list(res.glob('*.html')) + list(res.glob('*.css')) + list(res.glob('*.js')) + list(res.glob('pdf/*/*.pdf'))]
+    left = sorted(set(wanted) - set(core))
+    check(not left, 'the service worker saves every resource page, PDF, style and script' + (f' (not saved: {left})' if left else ''))
+    newest = re.search(r'^## (\d+\.\d+\.\d+)', (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'), re.M).group(1)
+    check(f"const CACHE='tabula-app-{newest}'" in sw, f'service worker cache name matches the newest version ({newest})')
+    for bad in ['POST', 'sendBeacon', 'XMLHttpRequest', 'WebSocket', 'localStorage', 'importScripts']:
+        check(bad not in sw, f'service worker never sends or reads data ({bad})')
+    check("r.method!=='GET')return" in sw and "library/')" in sw and "startsWith('tabula-app-')" in sw,
+          'service worker handles only GET, skips library/ and deletes only its own old caches')
+
+    # In a browser, served over http like the live site.
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    site = tmp / 'tabula'
+    shutil.copytree(ROOT, site, ignore=shutil.ignore_patterns('.git', 'tests', 'docs', '__pycache__'))
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    handler = functools.partial(Quiet, directory=str(tmp))
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{srv.server_port}/tabula/'
+    b = pw.chromium.launch()
+    errors = []
+    ctx = b.new_context(locale='en-US', viewport={'width': 390, 'height': 844})
+    p = ctx.new_page()
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    # Caches left by an older version and by Tabula Kids.
+    p.goto(url + 'manifest.json')
+    p.evaluate('Promise.all([caches.open("tabula-app-0.0.1"),caches.open("tabula-kids-test")])')
+    p.goto(url); p.evaluate('navigator.serviceWorker.ready'); p.wait_for_timeout(500)
+    keys = p.evaluate('caches.keys()')
+    check(f'tabula-app-{newest}' in keys and 'tabula-app-0.0.1' not in keys and 'tabula-kids-test' in keys,
+          f'service worker installs, deletes its old cache and keeps Tabula Kids\' cache ({keys})')
+    p.reload(); p.wait_for_timeout(300)
+    check(p.evaluate('!!navigator.serviceWorker.controller'), 'service worker controls the app after a reload')
+    p.click('text=Start session'); p.click('#card-t1 [data-act=tap]'); p.wait_for_timeout(200)
+    # Network first: a newer index.html on the server reaches the page while online.
+    idx = site / 'index.html'
+    idx.write_text(idx.read_text(encoding='utf-8').replace('<title>', '<meta name="tabula-test" content="v2"><title>'), encoding='utf-8')
+    p.reload(); p.wait_for_timeout(400)
+    check(p.locator('meta[name=tabula-test]').count() == 1, 'online, the newest index.html is shown (network first)')
+    ctx.set_offline(True)
+    p.reload(); p.wait_for_timeout(400)
+    check(p.locator('#clock').count() == 1 and p.inner_text('#card-t1 .tally') == '1', 'offline, the app opens and the live session is still there')
+    check(p.locator('meta[name=tabula-test]').count() == 1, 'offline, the saved copy is the newest one seen')
+    p.goto(url + 'resources/ioa.html'); p.wait_for_timeout(300)
+    check(p.evaluate('typeof IOA') == 'object', 'offline, the IOA calculator opens')
+    p.goto(url + 'resources/'); p.wait_for_timeout(300)
+    check(p.locator('h1:visible').count() == 1, 'offline, the resources hub opens')
+    check(p.evaluate(f'caches.match("{url}resources/pdf/es/dtt.pdf").then(r=>!!r&&r.ok)'), 'offline, the PDF data sheets are saved')
+    ctx.set_offline(False)
+    p.goto(url + 'library/'); p.wait_for_timeout(800)
+    lib = p.evaluate(f'caches.open("tabula-app-{newest}").then(c=>c.keys()).then(ks=>ks.filter(r=>r.url.includes("/library/")).length)')
+    check(lib == 0, 'the app\'s service worker leaves Tabula Kids (library/) alone')
+    # A downloaded copy opened as a file still works, without a service worker.
+    pf = b.new_page(); pf.on('pageerror', lambda e: errors.append(str(e))); pf.goto(APP); pf.wait_for_timeout(300)
+    check(pf.locator('#startForm').count() == 1 and not pf.evaluate('!!navigator.serviceWorker?.controller'), 'index.html opened as a file works without a service worker')
+    pf.click('[data-tab=data]')
+    check('without internet' in pf.inner_text('main'), 'data tab says Tabula works without internet')
+    check(not errors, 'no JavaScript errors offline' + (f': {errors}' if errors else ''))
+    b.close(); srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == '__main__':
     static_checks()
     with sync_playwright() as pw:
         browser_checks(pw)
         resource_checks(pw)
+        offline_checks(pw)
     print(f'\n{len(failures)} failure(s)')
     sys.exit(1 if failures else 0)

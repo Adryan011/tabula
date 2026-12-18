@@ -2,6 +2,18 @@
 
 All notable changes to Tabula are listed here.
 
+## 2.4.0 (2026-12-18)
+
+### Added
+- **Works offline.** After Tabula has been opened once, the app and the free resources (data sheets and their PDFs, IOA calculator, guides, glossary) open without internet. A small service worker (`sw.js`) keeps a copy of Tabula's own files and the font on the device. It downloads nothing else and sends nothing anywhere.
+- **Installable app.** A web app manifest and icons, so adding Tabula to the Home Screen gives it its own icon and opens it full screen.
+- The Data and privacy tab says Tabula works without internet after it has been opened once.
+
+### Notes
+- Pages always come from the network first, so fixes reach people straight away. The saved copy is used offline, or when the network takes more than 4 seconds.
+- Each release has its own cache name, and older copies are deleted. Tabula Kids (`library/`) keeps its own service worker and is not affected.
+- A downloaded `index.html` opened as a file still works as before, without a service worker. The saved data format (`tabula.v1`) is unchanged.
+
 ## 2.3.0 (2026-12-17)
 
 ### Added

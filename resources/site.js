@@ -22,4 +22,9 @@
     if (e.target.closest('#langBtn')) window.tabulaSetLang(lang === 'es' ? 'en' : 'es');
   });
   apply();
+  // Offline use: the app's service worker (../sw.js) keeps these pages on the device. It downloads nothing else and sends nothing anywhere.
+  try {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
+      navigator.serviceWorker.register('../sw.js', { scope: '../', updateViaCache: 'none' }).catch(function () {});
+  } catch (e) {}
 })();
