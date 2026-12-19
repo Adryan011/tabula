@@ -249,6 +249,71 @@ def browser_checks(pw):
     pg12 = page(width=390, locale='es-ES'); pg12.click('[data-tab=data]')
     check('pantalla de inicio' in pg12.inner_text('#moveSteps'), 'Home Screen steps are in Spanish')
 
+    # 10. Edit targets without losing past data
+    pe = page(width=390)
+    state = lambda: pe.evaluate('JSON.parse(localStorage.getItem("tabula.v1"))')
+    tgt = lambda tid: next(t for t in state()['learners'][0]['targets'] if t['id'] == tid)
+    pe.click('[data-tab=learners]')
+    pe.click('[data-act=edittarget][data-t=t3]'); pe.wait_for_timeout(200)
+    check(pe.locator('#editTarget').count() == 1 and pe.input_value('#editTarget input[name=name]') == 'Mand for break',
+          'Edit opens a form filled in with the target')
+    check(pe.evaluate('document.documentElement.scrollWidth') <= 390, 'edit form fits a phone screen')
+    pe.fill('#editTarget input[name=name]', 'Mand for a break')
+    pe.fill('#editTarget textarea[name=def]', 'New definition text')
+    pe.click('#editTarget button.primary'); pe.wait_for_timeout(200)
+    t3 = tgt('t3')
+    check(t3['name'] == 'Mand for a break' and t3['def'] == 'New definition text' and t3.get('goal') == 80 and len(t3.get('phases', [])) == 1,
+          'name and definition change, goal and phase lines are kept')
+    check(pe.locator('#editTarget').count() == 0 and 'Mand for a break' in pe.inner_text('main'), 'saved edit shows in the target list')
+    before = len([s for s in state()['sessions'] if 't3' in s.get('trials', {})])
+    check(before == 8, 'renamed target keeps all its past sessions')
+    pe.click('[data-tab=graphs]'); pe.select_option('#gT', 't3'); pe.wait_for_timeout(300)
+    check(pe.locator('#chart circle').count() == before, 'renamed target still graphs every past session')
+    # Interval length: past sessions keep the length they were recorded with.
+    pe.click('[data-tab=learners]'); pe.click('[data-act=edittarget][data-t=t5]'); pe.wait_for_timeout(200)
+    pe.fill('#editTarget input[name=len]', '15'); pe.click('#editTarget button.primary'); pe.wait_for_timeout(200)
+    check(tgt('t5')['len'] == 15 and all(s['iv']['t5'].get('len') == 30 for s in state()['sessions'] if 't5' in s.get('iv', {})),
+          'changing interval length keeps 30 s on past sessions')
+    # Task-analysis steps: past scoring is unchanged.
+    pe.click('[data-tab=session]'); pe.click('[data-act=open] >> nth=0'); pe.wait_for_timeout(200)
+    old_report = pe.inner_text('.report')
+    check('30 s' in old_report, 'past session summary still shows the old interval length')
+    pe.click('[data-tab=learners]'); pe.click('[data-act=edittarget][data-t=t6]'); pe.wait_for_timeout(200)
+    pe.fill('#editTarget textarea[name=steps]', 'Turn on water\nWash hands\nTurn off water')
+    pe.click('#editTarget button.primary'); pe.wait_for_timeout(200)
+    check(tgt('t6')['steps'] == ['Turn on water', 'Wash hands', 'Turn off water'], 'task-analysis steps can be changed')
+    check(all(len(s['taSteps']['t6']) == 7 for s in state()['sessions'] if s.get('chains', {}).get('t6')),
+          'past sessions keep the 7 steps they were scored with')
+    pe.click('[data-tab=session]'); pe.click('[data-act=open] >> nth=0'); pe.wait_for_timeout(200)
+    new_report = pe.inner_text('.report')
+    pick = lambda txt, key: next(l for l in txt.split('\n') if key in l)
+    check('7 steps' in new_report and pick(new_report, 'steps independent') == pick(old_report, 'steps independent'),
+          'past session summary keeps its steps and % independent after the edit')
+    pe.click('[data-tab=learners]'); pe.click('[data-act=edittarget][data-t=t6]')
+    pe.fill('#editTarget textarea[name=steps]', '  \n '); pe.click('#editTarget button.primary'); pe.wait_for_timeout(200)
+    check(len(tgt('t6')['steps']) == 3 and pe.locator('#editTarget').count() == 1, 'steps cannot be emptied')
+    pe.click('[data-act=canceledit]'); pe.wait_for_timeout(100)
+    check(pe.locator('#editTarget').count() == 0, 'Cancel closes the edit form')
+    # A new session uses the edited target and saves what it was recorded with.
+    pe.click('[data-tab=session]'); pe.click('text=Start session'); pe.wait_for_timeout(200)
+    check(pe.locator('#card-t6 .step').count() == 3 and '15 s' in pe.inner_text('#card-t5'), 'a new session uses the edited steps and length')
+    pe.click('#card-t6 [data-act=step][data-i="0"][data-c="+"]')
+    pe.click('[data-tab=learners]'); pe.wait_for_timeout(100)
+    check(pe.locator('[data-act=edittarget]').count() == 0 and 'end the current session' in pe.inner_text('main'),
+          'targets cannot be edited during that learner\'s session')
+    pe.click('[data-tab=session]'); pe.click('[data-act=end]'); pe.click('#dlgYes'); pe.wait_for_timeout(200)
+    last = state()['sessions'][-1]
+    check(last['taSteps']['t6'] == ['Turn on water', 'Wash hands', 'Turn off water'] and last['iv'].get('t5', {}).get('len', 15) == 15,
+          'a new session stores the steps it was recorded with')
+    # Data saved by version 1.0 can be edited.
+    pe.evaluate('d=>localStorage.setItem("tabula.v1",JSON.stringify(d))', old); pe.reload(); pe.wait_for_timeout(300)
+    pe.click('[data-tab=learners]'); pe.click('[data-act=edittarget]'); pe.fill('#editTarget input[name=name]', 'Old renamed')
+    pe.click('#editTarget button.primary'); pe.wait_for_timeout(200)
+    pe.click('[data-tab=session]'); pe.click('[data-act=open]')
+    check('Old renamed' in pe.inner_text('.report') and '2 occurrences' in pe.inner_text('.report'), 'a target from version 1.0 data can be edited')
+    pes = page(width=390, locale='es-ES'); pes.click('[data-tab=learners]'); pes.click('[data-act=edittarget][data-t=t5]')
+    check('Editar objetivo' in pes.inner_text('#editTarget') and 'duración de intervalo' in pes.inner_text('#editTarget'), 'edit form is in Spanish')
+
     check(not errors, 'no JavaScript errors' + (f': {errors}' if errors else ''))
     b.close()
 

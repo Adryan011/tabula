@@ -2,6 +2,17 @@
 
 All notable changes to Tabula are listed here.
 
+## 2.5.0 (2026-12-19)
+
+### Added
+- **Edit targets.** In **Learners and targets**, each target has an **Edit** button. You can change its name, operational definition, interval length (interval targets) and steps (task analysis). The target keeps its past sessions, graph, goal line and phase changes.
+- Past sessions keep the interval length and task-analysis steps they were recorded with. Their summaries and % independent don't change when a target is edited later.
+- A learner's targets can't be edited while that learner has a session running.
+
+### Notes
+- New optional fields: a saved session stores each interval target's length (`iv.<target>.len`) and each task analysis's steps (`taSteps`). Sessions saved before 2.5.0 get these fields the first time their target's length or steps are edited. Older data loads as before.
+- The measure and the interval type can't be changed, because that would change what past data means.
+
 ## 2.4.0 (2026-12-18)
 
 ### Added
