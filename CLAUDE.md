@@ -23,7 +23,7 @@ Tabula is a free, open-source ABA (Applied Behavior Analysis) session data-colle
 
 ## Rules that must never be broken
 
-1. **Privacy:** the app and the resources must never send data anywhere. No `fetch`, analytics, trackers, external scripts, accounts or servers. Data stays on the device.
+1. **Privacy:** the app and the resources must never send data anywhere. No analytics, trackers, external scripts, accounts or servers, and no request that carries data off the device. The only downloads allowed are Tabula's own files and the font, which `sw.js` fetches with GET requests for offline use. `index.html` and the resource pages never call `fetch` themselves. Data stays on the device.
 2. **No client data anywhere:** never put real names or client information in code, tests, sample data, issues, commits or docs. Use codes such as "A1".
 3. **Backward compatibility:** data saved by any earlier version must keep loading and showing correctly. New fields must be optional, and old sessions may lack them. Never rename or remove a stored field without a migration.
 4. **Both languages:** every new interface string needs a Castilian Spanish translation in `ES`. The test suite fails otherwise.
