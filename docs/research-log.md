@@ -2,6 +2,34 @@
 
 Findings that shape Tabula: the field of Behavior Analysis, data-collection practice, other tools, and what users ask for. Newest first. Every finding names its source, and findings are summarized in our own words.
 
+## 2026-12-21: Weekly research: correcting saved data openly, mastery criteria, ABC summaries
+
+GitHub: no issues, comments or pull requests since 2026-12-14 (the repository has none so far).
+
+**Correcting session data (for roadmap item 1, "Edit a saved session")**
+
+- **The RBT Ethics Code asks for accurate documentation and for errors to be corrected.** Standard 2.02 says RBTs complete required documentation, client data included, accurately. Standard 3.02 says that when an RBT finds they gave inaccurate information to their supervisor or employer, they correct it with them. Source: [BACB, RBT Ethics Code (2.0), effective 2022-01-01, updated 08/2024](https://www.bacb.com/wp-content/rbt-compliance-code-future/). For Tabula: editing a saved session supports accurate records, but a supervisor reading the summary should be able to see that the data were changed after the session. The edit item now asks for a visible "Edited" date on the session, stored as a new optional field.
+- **Other apps let users fix past sessions, often only at supervisor level.** Hi Rasmus lets manager, supervisor and behavior analyst roles change a past session's trial prompts, delete trials or add trials, and reopen the session note. A manager can give this to other roles. The help page doesn't say whether original values or edit dates are kept. TallyFlex added "add observations to a past appointment" and a way to backfill one behavior across several days. Sources: [Hi Rasmus Help Center, "Editing Past Session Data" (dated 2026-09-01)](https://help.hirasmus.com/knowledge/edit-a-previously-run-session-data); [TallyFlex on the App Store, version history](https://apps.apple.com/us/app/tallyflex-aba-data-collection/id1531412972). For Tabula: editing past data is a standard feature. Tabula has no accounts or roles, so marking the session as edited is the honest substitute for an edit permission.
+- **Late or reconstructed entries lose detail.** CentralReach's guidance on session notes links notes written long after a session to missing details and inaccuracies, and recommends same-day documentation. Source: [CentralReach blog, "Timely session notes" (2026-03-31)](https://centralreach.com/blog/timely-session-notes-the-fastest-path-to-cleaner-billing-and-lower-audit-risk/) (vendor blog). For Tabula: the edit screen should show the session's original date and recorded length, and editing should not change the length, so rates stay tied to the real observation time.
+
+**Other ABA data-collection apps**
+
+- **TallyFlex's late-2026 releases** added ABC entries with up to three antecedents, behaviors and consequences, plus ABC charts showing how often each item was recorded and which occurred together. Frequency graphs show occurrences per hour. They also added a printable daily summary, mastery criteria shown next to graphs, and easier target reordering. Source: [TallyFlex on the App Store, version history 2.32–2.34](https://apps.apple.com/us/app/tallyflex-aba-data-collection/id1531412972) (version dates show month and day only). For Tabula: Tabula already shows rate per hour, printable summaries and goal lines. An ABC summary that counts recorded antecedents, behaviors and consequences across sessions is a small, display-only addition. Added as roadmap item 9. Reordering (item 8) and mastery criteria (item 3) match what other apps offer.
+- **Reviewers keep asking for automatic saving.** ABA Matrix reviewers on Capterra mention having to press save every so often, many required fields and slow data entry. Source: [Capterra, ABA Matrix (page updated 2026-09-28)](https://www.capterra.com/p/10027312/ABA-Matrix/). For Tabula: Tabula saves every tap. Edits to a saved session should save the same way, with no extra steps.
+
+**Research**
+
+- **Sessions to mastery vary a lot even when teaching conditions are identical, and the variation depends on how strict the mastery criterion is.** In an adapted alternating-treatments study with 72 college students, two matched sets taught the same way often reached criterion in different numbers of sessions. Source: Petursdottir, Figueira de Melo, Rodriguez and Horne (2027), *Journal of Applied Behavior Analysis*, [doi:10.1002/jaba.70106](https://doi.org/10.1002/jaba.70106) (early view for the January 2027 issue, added to PubMed after 2026-11-15). For Tabula: the mastery item should show the rule the BCBA set next to the result, so readers know how strict it was, and never draw conclusions from it.
+- **Direct, repeated measurement beat caregiver report for sleep.** Caregiver reports overestimated children's sleep compared with sleep-tracking devices. The authors also took repeated short observations of challenging behavior with standard IOA. Source: Lloveras and Vollmer (2026), *Behavior Analysis in Practice*, 19(4), 1770–1786, [doi:10.1007/s40617-026-01176-y](https://doi.org/10.1007/s40617-026-01176-y). For Tabula: supports recording during the session rather than reconstructing data later. No roadmap change.
+
+**BACB and RBT requirements**
+
+- **No new RBT requirements found.** The BACB's Application Processing Updates page (updated 2026-12-21) lists only processing dates and current form versions, and the office closes on December 24 and 25. The December newsletter was covered last week. The BACB "Recent updates" and "Recent and upcoming changes" pages could not be read this week, so a change posted there can't be ruled out. Source: [BACB, Application Processing Updates](https://www.bacb.com/application-processing-updates/). For Tabula: nothing changes.
+
+**Web techniques**
+
+- Nothing new worth noting. Safari 26.2's notes (December 2025) contain no storage, service worker or printing change that affects Tabula. Source: [Apple, Safari 26.2 Release Notes](https://developer.apple.com/documentation/safari-release-notes/safari-26_2-release-notes).
+
 ## 2026-12-14: Weekly research: Home Screen storage is separate on iPhone, BACB audit reminder, other apps
 
 GitHub: no issues, comments or pull requests since 2026-12-07.
