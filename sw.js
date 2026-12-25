@@ -3,7 +3,7 @@
    It only downloads those files. It never sends data anywhere, and it never touches learner data, which the page keeps in its own storage.
    It leaves library/ (Tabula Kids) alone: that has its own service worker.
    Change CACHE on every release (the tests check it matches the newest version in CHANGELOG.md); old copies are then deleted. */
-const CACHE='tabula-app-2.5.0';
+const CACHE='tabula-app-2.6.0';
 const SLOW=4000; // ms to wait for the network before showing the saved copy of a page
 const PDFS=['abc','chain','dtt','duration','frequency','interval','latency'];
 const CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png',

@@ -2,6 +2,18 @@
 
 All notable changes to Tabula are listed here.
 
+## 2.6.0 (2026-12-24)
+
+### Added
+- **Edit a saved session.** Open a session from **Session history** and tap **Edit session** to correct mistakes: the date, setting, frequency counts, durations and episodes, each trial (change, add or remove the last one), interval results, task-analysis step scores, ABC entries and notes. Changes save as you make them, like taps in a session.
+- An edited session shows **Edited** in the session history, and its summary (on screen and printed) says the data were changed after the session and on which date. This follows the RBT Ethics Code's call for accurate documentation and open correction of errors (standards 2.02 and 3.02).
+- The CSV export has a new last column, `edited`, with the date of the last change.
+
+### Notes
+- The recorded session length can't be edited, so rates per hour stay tied to the real observation time.
+- New optional field: a saved session stores `edited` (the date of the last change) once it has been edited. Sessions without it load as before. Opening the editor and closing it without changes doesn't mark a session as edited.
+- Intervals and task-analysis runs can be rescored but not added, because they belong to the time actually observed.
+
 ## 2.5.0 (2026-12-19)
 
 ### Added

@@ -33,6 +33,7 @@ Most ABA data-collection software is paid and closed-source. Tabula gives Regist
 - **Session timer:** pause and resume a session. Each session records its setting (school, home, community, clinic) and objective session notes.
 - **Edit targets:** change a target's name, operational definition, interval length or task-analysis steps without losing its past data. Past sessions keep the interval length and steps they were recorded with.
 - **Session history:** open any past session to see a summary of every target, the ABC data and the notes.
+- **Edit a saved session:** correct the date, setting, counts, durations, trials, interval and step scores, ABC entries and notes after a session. Edited sessions are marked "Edited" with the date in the history and on the summary, and the recorded session length never changes.
 - **Printable summaries:** print a session summary or save it as a PDF from the browser.
 
 ### Graphs
